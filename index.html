@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="app-version" content="2026.11.26.5">
+<meta name="app-version" content="2026.11.26.6">
 <meta name="theme-color" content="#1B4B43" id="metaThemeColor">
 <title>SFPLAB 實驗室管理系統</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔬</text></svg>">
@@ -230,10 +230,12 @@
     html:not([data-nav="pin"]) .sidebar .nav-item{gap:16px;}
     html:not([data-nav="pin"]) .sidebar :is(.brand,.ub-name,.ub-code,.ub-switch){opacity:0;visibility:hidden;transition:opacity .12s ease,visibility 0s linear .12s;}
     html:not([data-nav="pin"]) .sidebar:is(:hover,:has(:focus-visible)) :is(.brand,.ub-name,.ub-code,.ub-switch){opacity:1;visibility:visible;transition:opacity .15s ease .22s,visibility 0s linear .22s;}
-    /* 收合時身分只留一個正方形小方塊(和手機版頭像同一個字);等側欄縮回來才出現,展開時馬上淡掉 */
-    html:not([data-nav="pin"]) .sidebar .user-badge{position:relative;}
-    html:not([data-nav="pin"]) .sidebar .ub-mini{display:flex;position:absolute;left:50%;top:calc(50% - 6px);transform:translate(-50%,-50%);
-      min-width:28px;height:28px;padding:0 4px;align-items:center;justify-content:center;font-family:var(--mono);font-size:12px;font-weight:600;
+    /* 收合時身分只留一個正方形小方塊(中文縮寫只放第一個字,見 renderUserBadge);等側欄縮回來才出現,展開時馬上淡掉。
+       方塊對 .side-head(標題加身分區)置中,不是只對身分區:標題收合時是隱藏的,只對身分區置中會偏低。
+       再往上 7px 是側欄上緣 14px 內距的一半,這樣方塊剛好在側欄頂端和分隔線的正中間 */
+    html:not([data-nav="pin"]) .sidebar .side-head{position:relative;}
+    html:not([data-nav="pin"]) .sidebar .ub-mini{display:flex;position:absolute;left:50%;top:calc(50% - 7px);transform:translate(-50%,-50%);
+      min-width:28px;height:28px;padding:0 4px;white-space:nowrap;align-items:center;justify-content:center;font-family:var(--mono);font-size:12px;font-weight:600;
       color:var(--pine-deep);background:var(--tint);border-radius:var(--radius-sm);transition:opacity .12s ease .3s;}
     html:not([data-nav="pin"]) .sidebar:is(:hover,:has(:focus-visible)) .ub-mini{opacity:0;transition-delay:0s;}
     /* 版本列收合時只留同步燈(夜間標本館才有) */
@@ -691,6 +693,7 @@
     .sidebar.open{transform:translateX(0);}
     .drawer-backdrop{display:block;position:fixed;inset:0;background:rgba(18,52,48,.45);z-index:90;opacity:0;pointer-events:none;transition:opacity .22s ease;}
     .drawer-backdrop.show{opacity:1;pointer-events:auto;}
+    .side-head{flex-shrink:0;}
     .brand{display:block;padding:16px 14px 10px;font-size:12px;}
     .drawer-close{display:flex;position:absolute;top:12px;right:12px;width:30px;height:30px;align-items:center;justify-content:center;background:none;border:none;font-size:17px;color:var(--ink-soft);cursor:pointer;}
     .user-badge{width:auto;flex-shrink:0;border-bottom:1px solid var(--line);padding:0 14px 12px;margin-bottom:6px;display:block;}
@@ -1226,6 +1229,7 @@
 <div class="layout">
   <aside class="sidebar" id="sidebar">
     <button class="drawer-close" id="drawerCloseBtn" type="button" aria-label="關閉選單">✕</button>
+    <div class="side-head">
     <div class="brand">SFPLAB</div>
     <div class="user-badge" id="userBadge">
       <div class="ub-mini" id="ub_mini" aria-hidden="true">-</div>
@@ -1233,6 +1237,7 @@
       <div class="ub-code" id="ub_code">-</div>
       <button class="ub-switch" id="editNameBtn" type="button">✎ 編輯姓名／縮寫</button>
       <button class="ub-switch" id="switchUserBtn" type="button">登出 / 切換帳號</button>
+    </div>
     </div>
     <button class="nav-item nav-cmdk" id="cmdkBtn" type="button"><span class="ic" id="cmdkIcon"></span> 快速搜尋<span class="kbd">Ctrl K</span></button>
     <nav>
@@ -4606,7 +4611,9 @@ function renderUserBadge(){
   if(roleSuffix) badgeParts.push(roleSuffix);
   document.getElementById('ub_code').textContent = badgeParts.length ? badgeParts.join(' · ') : '一般成員';
   document.getElementById('topbarAvatar').textContent = (currentUser && currentUser.code) ? currentUser.code.slice(0,2).toUpperCase() : '-';
-  document.getElementById('ub_mini').textContent = document.getElementById('topbarAvatar').textContent;   // 側欄收合時的小方塊,和手機版頭像同一個字
+  // 側欄收合時的小方塊:英數縮寫和手機版頭像一樣放兩碼;中文只放第一個字(兩個中文字在 28px 的方塊裡會擠成上下兩行)
+  { const av = document.getElementById('topbarAvatar').textContent;
+    document.getElementById('ub_mini').textContent = /^[\x20-\x7E]*$/.test(av) ? av : (Array.from(av.trim())[0] || '-'); }
   document.getElementById('navAdmin').style.display = isAdmin() ? 'flex' : 'none';
   document.getElementById('navAdminTools').style.display = isAdmin() ? 'flex' : 'none';
   document.getElementById('navSuperAdminTools').style.display = isSuperAdmin() ? 'flex' : 'none';
