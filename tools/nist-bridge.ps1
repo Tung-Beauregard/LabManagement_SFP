@@ -484,6 +484,43 @@ function Invoke-NistSearch([string]$msp) {
   throw '讀不到 NIST 的結果檔 SRCRESLT.TXT'
 }
 
+# Library spectra for the page's measured-vs-library plot: read by tools\nist-spectrum.ps1 through NIST's own
+# search DLL. That DLL is 32-bit, so the helper runs in the 32-bit PowerShell as a separate short process
+# (about a second); its output is ASCII JSON and is passed on as it is. The spectra belong to the licensed
+# library: they go to the page on this PC for display and are not written to disk here.
+$SpecHelper = Join-Path $PSScriptRoot 'nist-spectrum.ps1'
+$Ps32 = Join-Path $env:SystemRoot 'SysWOW64\WindowsPowerShell\v1.0\powershell.exe'
+if (-not [IO.File]::Exists($Ps32)) { $Ps32 = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe' }   # 32-bit Windows
+function Get-NistSpectra($items) {
+  if (-not [IO.File]::Exists($SpecHelper)) { throw '連線程式的資料夾裡少了 nist-spectrum.ps1,請把整個 tools 資料夾更新到最新版。' }
+  if (-not (Test-NistDir $script:NistDir)) { throw 'NIST 資料夾不見了(隨身碟拔掉了,或換了磁碟代號?)。插回去後再試一次。' }
+  $lines = New-Object 'Collections.Generic.List[string]'
+  foreach ($it in @($items)) {
+    $lib = [string]$it.lib; $cas = [string]$it.cas; $id = 0; [void][int]::TryParse([string]$it.id, [ref]$id)
+    if ($lib -notmatch '^[A-Za-z0-9_\-]{1,40}$') { $lib = '' }
+    if ($cas -notmatch '^\d{2,7}-\d{2}-\d$') { $cas = '' }
+    if ($id -lt 0) { $id = 0 }
+    $lines.Add("$lib`t$id`t$cas")
+  }
+  if ($lines.Count -lt 1) { throw '沒有要讀的項目' }
+  if ($lines.Count -gt 40) { throw '一次最多讀 40 筆' }
+  $reqFile = Join-Path $WorkDir 'spec_req.txt'
+  [IO.File]::WriteAllLines($reqFile, [string[]]$lines.ToArray(), $Latin1)
+  $psi = New-Object Diagnostics.ProcessStartInfo
+  $psi.FileName = $Ps32
+  $psi.Arguments = ('-NoProfile -ExecutionPolicy Bypass -File "{0}" -NistDir "{1}" -WorkDir "{2}" -ReqFile "{3}"' -f $SpecHelper, $script:NistDir, $WorkDir, $reqFile)
+  $psi.UseShellExecute = $false; $psi.RedirectStandardOutput = $true; $psi.RedirectStandardError = $true; $psi.CreateNoWindow = $true
+  $p = [Diagnostics.Process]::Start($psi)
+  try {
+    $outTask = $p.StandardOutput.ReadToEndAsync(); $errTask = $p.StandardError.ReadToEndAsync()
+    if (-not $p.WaitForExit(30000)) { try { $p.Kill() } catch {}; throw '讀取圖庫質譜逾時' }
+    $out = [string]$outTask.Result
+  } finally { $p.Dispose() }
+  $line = @($out -split "`r?`n" | Where-Object { $_.StartsWith('{') }) | Select-Object -Last 1
+  if (-not $line) { throw '讀取圖庫質譜失敗(NIST 的搜尋元件沒有回應)' }
+  return $line
+}
+
 function Send-Json($ctx, [int]$status, $obj) {
   $bytes = [Text.Encoding]::UTF8.GetBytes(($obj | ConvertTo-Json -Compress))
   $ctx.Response.StatusCode = $status
@@ -522,7 +559,7 @@ while ($listener.IsListening) {
     }
     $path = $req.Url.AbsolutePath
     if ($req.HttpMethod -eq 'GET' -and ($path -eq '/ping' -or $path -eq '/')) {
-      Send-Json $ctx 200 @{ ok = $true; app = 'sfplab-nist-bridge'; version = 2; nist = $NistDir; names = $Names.Count; ri = $RiCache.Count }
+      Send-Json $ctx 200 @{ ok = $true; app = 'sfplab-nist-bridge'; version = 3; spectrum = [IO.File]::Exists($SpecHelper); nist = $NistDir; names = $Names.Count; ri = $RiCache.Count }
       continue
     }
     if ($req.HttpMethod -eq 'POST' -and $path -eq '/search') {
@@ -540,6 +577,26 @@ while ($listener.IsListening) {
       } catch {
         Send-Json $ctx 500 @{ ok = $false; error = $_.Exception.Message }
         Write-Host ("{0:HH:mm:ss} 失敗:{1}" -f (Get-Date), $_.Exception.Message)
+      }
+      continue
+    }
+    if ($req.HttpMethod -eq 'POST' -and $path -eq '/spectrum') {
+      if ($req.ContentLength64 -gt 64KB) { Send-Json $ctx 413 @{ ok = $false; error = '資料太大' }; continue }
+      $reader = New-Object IO.StreamReader($req.InputStream, [Text.Encoding]::UTF8)
+      $body = $reader.ReadToEnd(); $reader.Close()
+      $t0 = Get-Date
+      try {
+        $q = $body | ConvertFrom-Json
+        $json = Get-NistSpectra $q.items
+        $bytes = [Text.Encoding]::UTF8.GetBytes($json)
+        $ctx.Response.StatusCode = 200
+        $ctx.Response.ContentType = 'application/json; charset=utf-8'
+        $ctx.Response.ContentLength64 = $bytes.Length
+        $ctx.Response.OutputStream.Write($bytes, 0, $bytes.Length)
+        Write-Host ("{0:HH:mm:ss} 讀取圖庫質譜 {1} 筆,{2:N1} 秒" -f (Get-Date), @($q.items).Count, ((Get-Date) - $t0).TotalSeconds)
+      } catch {
+        Send-Json $ctx 500 @{ ok = $false; error = $_.Exception.Message }
+        Write-Host ("{0:HH:mm:ss} 讀取圖庫質譜失敗:{1}" -f (Get-Date), $_.Exception.Message)
       }
       continue
     }

@@ -99,6 +99,17 @@ async function browserTests(){
   check('successful save clears warning',await frame.evaluate(()=>save()&&!document.getElementById('storageWarning')));
   r=await frame.evaluate(()=>{const s={...samples[0],alkSetId:'deleted'};delete s.alkSnapshot;return {ki:calcKI(8,setOf(s)),name:setOf(s).name};});
   check('missing calibration does not silently use first set',r.ki===null&&r.name.includes('不存在'));
+  // measured vs library spectrum: candidates keep the library record of their best hit; the plot draws both halves
+  r=await frame.evaluate(()=>{
+   const u=parseNist('Unknown: P1 RT 5.937      Compound in Library Factor = -151\nHit 1  : <<A>>;<<C10H16>>; MF: 894; RMF: 926; Prob: 12.44; CAS:4889-83-2; Mw: 136; Lib: <<mainlib>>; Id: 82549; RI: 0.\nHit 2  : <<A again>>;<<C10H16>>; MF: 880; RMF: 900; Prob: 9; CAS:4889-83-2; Mw: 136; Lib: <<replib>>; Id: 7; RI: 937.\nHit 3  : <<No cas>>;<<C10H16>>; MF: 700; RMF: 710; Prob: 1; CAS:0; Mw: 136; Lib: <<wiley7>>; Id: 33; RI: 0.');
+   const g=nistGroups(u[0].hits,{},'NIST 20');
+   const svg=cmpSVG([[41,500],[93,999],[136,300]],libPeaks('27:73 41:400 93:800 136:250'));
+   return {key:u[0].key,n:g.length,rec:g[0].rec,rec2:g[1].rec,ri:g[0].ri,keys:[libKey(g[0]),libKey(g[1]),libKey({cas:'80-56-8'}),libKey({name:'x'})],
+     peaks:libPeaks('93:800 41:400 0:5 x'),svgOk:!/NaN|Infinity|undefined/.test(svg),bars:(svg.match(/class="bar"/g)||[]).length,libBars:(svg.match(/class="bar lib"/g)||[]).length};
+  });
+  check('NIST candidates remember the library record of their best hit',r.key==='5.937'&&r.n===2&&r.rec[0]==='mainlib'&&r.rec[1]===82549&&r.rec2[0]==='wiley7'&&r.rec2[1]===33&&r.ri===937);
+  check('library spectrum keys and peak parsing',r.keys.join('|')==='mainlib#82549|wiley7#33|cas:80-56-8|'&&JSON.stringify(r.peaks)==='[[41,500],[93,999]]');
+  check('head-to-tail plot draws both spectra',r.svgOk&&r.bars===3&&r.libBars===4);
   check('no browser runtime exceptions',errors.length===0);
  }finally{if(browser)await browser.close();await new Promise(r=>server.close(r));}
 }
