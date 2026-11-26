@@ -185,6 +185,7 @@
 - **用 iframe 完全隔離**。這個工具(TIC Bench)有大量 CSS class 與主系統撞名(drop、row、sp、card、lab、ctl…)。試過 scope 隔離(`.gcms-root` 前綴 + id 加 `gc_`),但主系統的全域規則(如 `.sp{flex:1}`)會反向洩漏到 GC 元素,造成版面錯亂、按鈕點不到。**iframe 是唯一乾淨解法**
 - iframe 內容是原封不動的 GC-MS 原始碼,以 base64 存在主檔的 `GC_IFRAME_B64` 常數,執行時 `atob` 解出寫入 `srcdoc`
 - 橋接:父窗用 postMessage 傳主題(日夜同步)、iframe 用 ResizeObserver 回報高度自動撐高
+- **左欄可收合**:左欄最上面的「‹ / ›」鈕(`#railTog`)切 `.wrap.railoff`,收起來只剩 34px 的細邊,成分表與圖拿到全部寬度;狀態記在 iframe 的 `tb.railOff`(只存這台)。成分表的 RT、KI、rKI 欄收窄(64 / 48 / 52px),RT 標題可換行(class 是 `thwrap`;**不要用 `wrap`**,那是 GC 工具主版面的 class,用了整列標題會被撐成 588px 高,踩過的坑)
 - iframe 寬度 860px 以下時左欄(載入、樣品、參數)疊到上面:載入與樣品並排,參數排成多欄小格(`.rail .ctl` 用 auto-fill grid),480px 以下才變一欄。這段 media query 要放在 `.rail` / `.ctl` 的基本規則之後,放前面會被蓋掉(以前的版本就是這樣,疊上去後每一格都拉滿整列)
 - **iframe 高度回報只量 `.top` + `.wrap`,不可量 `body`**。KI 候選選單這類浮層掛在 body 上會把 body 撐高,父層跟著加高 iframe,浮層又重新定位,形成無限來回跳動(踩過的坑)。另外底部固定多報 250px,因為選單是 `position:fixed`,不留空間會被 iframe 邊界切掉
 - 功能:CSV 解析(Agilent/Shimadzu/Thermo)、ALS 基線、積分找峰、Kovats KI、萜類 KI 資料庫、成分表編輯、烷類 RT 組合、疊圖(樣品列多選)、局部放大插圖、峰標籤拖曳、單檔完整匯出入(自帶 TIC 與所有設定)、存入圖譜藝廊
