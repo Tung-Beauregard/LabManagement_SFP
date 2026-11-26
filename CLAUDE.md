@@ -70,7 +70,7 @@
 - 扣庫存、值週打勾、圖書借還都用 `runTransaction`,避免並發覆蓋
 - 整批覆蓋(`fsReplaceAll`)只用於匯入備份,平常新增編輯都是單筆 `fsSetItem`。`fsReplaceAll` 依筆數(400)與內容大小(約 8 MB)分批送出,圖譜一筆就可能接近 900 KB
 - `fsSetItem` 遇到同一筆資料正在存:內容完全相同(連點兩下)就共用前一次的結果;內容不同就排在前一次後面再寫一次(前一次是新增時,沿用它拿到的文件代號)。不要改回一律共用:斷線時 `set()` 要等連線回來才結束,使用者重開同一筆補資料再存,第二份內容會從來沒送出
-- **全部資料備份**(帳號管理頁):匯出前一定要 `appDataLoaded`(資料沒載完時記憶體裡的清單是空的,拿那種檔還原會清掉整個集合);圖譜(`spectra`)不在開頁時的初次載入,匯出當下直接向資料庫讀;GC 的四份共用資料原樣存字串在 `raw_blobs`,還原時原樣寫回;每個集合另記 `counts`。匯入前確認框列出各集合「備份幾筆 / 目前幾筆」,備份裡是空陣列而現在有資料的集合不動,並先自動下載一份目前的資料(`SFPLAB匯入前自動備份_日期.json`)。新增 collection 或共用 blob 時要記得加進 `FULL_BACKUP_COLLECTIONS` / `FULL_BACKUP_BLOBS` / `FULL_BACKUP_RAW_BLOBS`,並在 `FULL_BACKUP_LABELS` 給中文名稱。照片、儀器附件與圖譜原始檔在 Storage,不在備份檔裡
+- **全部資料備份**(帳號管理頁):匯出前一定要 `appDataLoaded`(資料沒載完時記憶體裡的清單是空的,拿那種檔還原會清掉整個集合);圖譜(`spectra`)不在開頁時的初次載入,匯出當下直接向資料庫讀;GC 的四份共用資料原樣存字串在 `raw_blobs`,還原時原樣寫回;每個集合另記 `counts`。匯入前確認框列出各集合「備份幾筆 / 目前幾筆」,備份裡是空陣列而現在有資料的集合不動,並先自動下載一份目前的資料(`SFPLAB匯入前自動備份_日期.json`)。新增 collection 或共用 blob 時要記得加進 `FULL_BACKUP_COLLECTIONS` / `FULL_BACKUP_LIVE_COLLECTIONS`(不在開頁載入裡的)/ `FULL_BACKUP_BLOBS` / `FULL_BACKUP_RAW_BLOBS`,並在 `FULL_BACKUP_LABELS` 給中文名稱。照片、儀器附件與圖譜原始檔在 Storage,不在備份檔裡
 - **換頁會收起所有彈窗**(`closeAllModals`):藥品、試材、樣品表單走各自的關閉函式(`FORM_CLOSERS`),新增模式才會把最後打的字存進草稿。快速搜尋(Ctrl+K)疊在表單上面也叫得出來,選了項目會換頁,所以 `cmdkRun` 先用 `dirtyFormOverlay()` 看有沒有沒存的修改,有就先問
 - **編號搶號(`id-claims` 集合)**:`CHEM-0012`、`W_Au_L_MeAcE_01` 這類「前綴+序號」的 id 是前端從清單取最大值加一算出來的,兩個人同一瞬間新增會算出同一號。`fsClaimFreeId` 先查該集合有沒有同 id 的既有文件,再用 transaction 在 `id-claims` 建「集合__編號」的佔位文件;搶輸的那邊會自動往下一號試並 toast 告知。正式寫入失敗時佔位文件會放掉。規則還沒放行 `id-claims` 或離線時 transaction 失敗,就退回只做查詢檢查,新增不會因此壞掉。佔位文件刻意不隨項目刪除而刪除,已印成 QR 的編號不該被重用
 
@@ -234,6 +234,15 @@
 **本機資料**留在 iframe 的 localStorage(`tb.samples`、`tb.params`、`tb.cur`、`tb.overlaid`、`tb.kitol`)。
 樣品綁哪一組烷類(`alkSetId`)也是本機設定,不影響別人。
 
+**雲端樣品(選用)**:預設照舊只存本機;按左欄「存到雲端」(勾選的樣品,沒勾就是目前這個)才另存一份到雲端,這台的那份仍是工作副本。
+- 資料放法:`gc-samples` 是清單用的小文件(名稱、日期、峰數、`rev`、`body_sig` / `nist_sig`、`tic_len` / `nist_len`、`ms_path`),`gc-sample-data` 是同一個文件 id 的內容,`body`(標註與設定,欄位和完整匯出檔的設定區塊相同,另記 `alkSetId`)、`params`、`nist`、`tic` 都存 JSON 字串;DATA.MS 以 gzip 壓縮存 Storage 的 `lab-photos/gc-samples/{uid}/{id}/DATA.MS.gz`。只有建立者本人與管理員看得到、改得了(規則檔有對應段落,一般成員列清單一定帶 `where created_by_uid ==`)
+- 同步:樣品上記 `s.cloud={id, rev, st, sig, nsig, at, owner, owner_uid}`。iframe 的 `save()` 會排 `cloudFlush`(2.5 秒),比對 `cloudBody` 與 NIST 結果的雜湊(`h32`,主系統的 `gcH32` 是同一個算法,兩邊要一起改),有變才送 `{gcCloud:{op:'save'}}`;NIST 沒變不送。積分參數是全域設定,不算進雜湊。共用烷類組合還沒推來(`sharedReady`)前不存,免得把對不到的組合寫上去。自動存檔回來只換左欄標籤與標題下的狀態列(`cloudRefreshUi`),不整個重畫,使用者可能正在成分表裡打字
+- 版本:主系統用交易比對 `rev`,雲端比較新就回 `conflict`(附雲端的雜湊);內容其實一樣(上次存上去但回覆沒收到)就直接對齊,不算衝突。衝突時狀態列給「載入雲端版本 / 用這台的覆蓋」。登入後與頁面回到前景時問一次版本(`op:'revs'`),別台改過、這台沒改的自動換成雲端的,樣品 id 不變。建立、存檔、刪除都用交易:離線時交易會直接失敗(標 err,30 秒後重試),batch 會一直等連線
+- 左欄 × 只移除這台的那份;刪雲端那份走狀態列或「雲端樣品」面板。從面板一次打開好幾個時積分參數不變,只打開一個時套用那個樣品存的參數(和匯入一樣)
+- 全部資料備份含這兩個集合(`FULL_BACKUP_LIVE_COLLECTIONS`);規則還沒放行時匯出略過、匯入不動它們。Storage 裡的質譜檔不在備份裡
+
+**批量**:「匯入」可以一次選好幾個完整匯出檔(`importMany`),一次好幾個時不套用檔裡的積分參數,只有一個檔時照舊套用;圖譜藝廊送回來的原始檔也走這裡。「匯出勾選」把勾選的樣品各一個完整匯出檔交給主系統(`{gcExportZip:{files}}`,`gcExportZip`)用 JSZip 打包成一個 zip。左欄的勾選框本來是疊圖用的,現在也是「存到雲端」「匯出勾選」的對象
+
 橋接協定:iframe 碰不到 Firestore,所以**只送出意圖**(`{gcRequest:{op,payload}}`),
 主系統驗權限後用 Firestore `runTransaction` 讀取伺服器當下的三份共用資料再修改,交易重試時不顯示成功提示;核准提案與加入 KI 資料庫放在同一交易完成;
 寫完由 `watchBlob` 推回 `{gcShared:{...}}`。身分與 role 由主系統用 `{gcIdentity:...}` 推進去。
@@ -244,7 +253,7 @@
 - **本機儲存與待機**:儲存失敗會在 GC 頂部保留警示,提醒匯出 CSV 備份;全部本機狀態成功儲存後才清除。iframe 將真實操作節流送出 `gcActivity`,主系統核對來源後重設既有待機計時。
 
 - **不要在 iframe 裡自己判斷權限就寫入**。iframe 端的隱藏按鈕只是 UI,真正的把關在主系統的 `gcDeny()` 與 `gcOwns()`
-- 兩邊收訊息都要核對來源:主系統只處理 `ev.source` 是 `gcFrame` 的 GC 訊息(`gcRequest`、`gcActivity`、`gcLaunchNist`、存入圖譜、匯出 Word 與正式報告),iframe 只收 `ev.source===parent` 的。新增會寫資料或開連結的訊息也要照這樣做
+- 兩邊收訊息都要核對來源:主系統只處理 `ev.source` 是 `gcFrame` 的 GC 訊息(`gcRequest`、`gcActivity`、`gcLaunchNist`、`gcCloud`、`gcExportZip`、存入圖譜、匯出 Word 與正式報告),iframe 只收 `ev.source===parent` 的。新增會寫資料或開連結的訊息也要照這樣做
 - 名稱對照的 `alias.set` / `alias.delete` 自己一個交易,只讀寫 `gc-name-alias-data`:規則還沒放行這份資料時,才不會連另外三份共用資料都寫不進去
 - 新的 blob 要先在規則檔放行才讀得到。`watchBlob` 的第四個參數可以攔截錯誤(傳回 true 表示處理掉了):名稱對照遇到 `permission-denied` 時當成「功能未開放」(`gcAliasOk=false`,iframe 不問要不要記住、規則面板寫尚未開放),不跳「同步中斷」
 - 雲端還沒有這幾份 blob 時會自動建立第一版(KI 資料庫限管理員建,烷類組合誰先開誰建)
