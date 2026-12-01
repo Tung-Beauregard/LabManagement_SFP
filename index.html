@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="app-version" content="2026.12.01.2">
+<meta name="app-version" content="2026.12.01.3">
 <meta name="theme-color" content="#1B4B43" id="metaThemeColor">
 <title>SFPLAB 實驗室管理系統</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔬</text></svg>">
@@ -134,6 +134,17 @@
   .ui-dialog-msg{font-size:14px;line-height:1.65;white-space:pre-line;word-break:break-word;}
   .ui-dialog-input{width:100%;margin-top:12px;border:1px solid var(--line);border-radius:var(--radius-sm);padding:9px 11px;font-size:13px;font-family:var(--sans);background:var(--panel-soft);color:var(--ink);}
   .ui-dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;}
+  /* 匯出正式報告:植物名稱與學名可以打字,也可以從填過的挑 */
+  .grx-combo{position:relative;}
+  .field .grx-combo input[type=text]{padding-right:36px;}
+  .grx-combo-btn{position:absolute;top:0;right:0;bottom:0;width:34px;background:none;border:none;color:var(--ink-soft);font-size:17px;line-height:1;cursor:pointer;}
+  .grx-combo-btn:hover{color:var(--ink);}
+  .grx-menu{position:absolute;top:calc(100% + 3px);left:0;min-width:100%;width:max-content;max-width:340px;max-height:260px;overflow-y:auto;z-index:5;padding:4px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-sm);box-shadow:var(--shadow-md);}
+  .grx-group{padding:6px 8px 3px;font-size:11px;color:var(--ink-soft);}
+  .grx-opt{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 14px;width:100%;padding:8px;text-align:left;font:inherit;font-size:13px;color:var(--ink);background:none;border:none;border-radius:var(--radius-sm);cursor:pointer;}
+  .grx-opt span{color:var(--ink-soft);}
+  .grx-opt:hover,.grx-opt.sel{background:var(--tint);}
+  @media (max-width:680px){.grx-menu{max-width:100%;}.grx-opt{padding:11px 8px;}.grx-combo-btn{width:40px;}}
   /* 可排序表格:點標題切換升冪/降冪 */
   table.sortable thead th{cursor:pointer;user-select:none;white-space:nowrap;}
   table.sortable thead th.sort-asc::after{content:" ▲";font-size:9px;opacity:.8;}
@@ -13912,18 +13923,69 @@ function grxSaveInfo(name,info){
 }
 const GRX_FIELDS=['plant','sci','src','method','hours','ddate','distiller','cdate','yield','instr','column','conc','inj','injT','oven','tline','ionT','quadT','analyst','adate'];
 const GRX_INFO_FIELDS=['pick'].concat(GRX_FIELDS);
+/* 植物名稱與學名的下拉選單:這台電腦在報告裡填過的(最近用的在前),加上試材與樣品清單裡的。
+   每一項是一組「學名+植物名稱」,挑一個兩格一起帶入。沒有學名的不列;同一個學名有中文名的就不列沒有中文名的那項 */
+function grxNamePairs(){
+  const out=[], seen=new Set(), clean=v=>String(v==null?'':v).replace(/\s+/g,' ').trim();
+  const add=(g,sci,plant)=>{ sci=clean(sci); plant=clean(plant);
+    const k=(sci+'|'+plant).toLowerCase(); if(!sci||seen.has(k)) return;
+    seen.add(k); out.push({g,sci,plant}); };
+  Object.values(grxInfoAll()).filter(v=>v&&typeof v==='object').sort((a,b)=>(b.saved_at||0)-(a.saved_at||0))
+    .forEach(v=>add('報告填過的',v.sci,v.plant));
+  [...(matItems||[]),...(smpItems||[])].map(x=>[clean(x.species),clean(x.name_zh)])
+    .sort((a,b)=>a[0].localeCompare(b[0])||a[1].localeCompare(b[1],'zh-Hant')).forEach(x=>add('試材與樣品清單',x[0],x[1]));
+  const named=new Set(out.filter(p=>p.plant).map(p=>p.sci.toLowerCase()));
+  return out.filter(p=>p.plant||!named.has(p.sci.toLowerCase()));
+}
+/* 可以打字也可以挑的欄位:點欄位或 ▾ 列出全部,打字時只列對得到的(學名或中文名都能找);上下鍵選、Enter 帶入、Esc 收起 */
+function grxCombo(inp,pairs,onPick){
+  const box=inp.parentElement, btn=box.querySelector('.grx-combo-btn');
+  if(!pairs.length){ btn.remove(); return; }
+  let menu=null, list=[], sel=-1;
+  const close=()=>{ if(menu) menu.remove(); menu=null; sel=-1; };
+  const pick=i=>{ const p=list[i]; close(); if(p) onPick(p); };
+  const open=filter=>{
+    const q=filter?inp.value.trim().toLowerCase():'';
+    list=q?pairs.filter(p=>(p.sci+' '+p.plant).toLowerCase().includes(q)):pairs;
+    close();
+    if(!list.length) return;
+    menu=document.createElement('div'); menu.className='grx-menu';
+    let g='';
+    menu.innerHTML=list.map((p,i)=>(p.g!==g?'<div class="grx-group">'+escapeHtml(g=p.g)+'</div>':'')
+      +'<button type="button" tabindex="-1" class="grx-opt" data-i="'+i+'"><i>'+escapeHtml(p.sci)+'</i>'+(p.plant?'<span>'+escapeHtml(p.plant)+'</span>':'')+'</button>').join('');
+    menu.addEventListener('mousedown',e=>e.preventDefault());            // 焦點留在欄位,才不會還沒點到就先收起來
+    menu.addEventListener('click',e=>{ const o=e.target.closest('.grx-opt'); if(o) pick(+o.dataset.i); });
+    box.appendChild(menu);
+  };
+  inp.addEventListener('click',()=>{ if(!menu) open(false); });
+  inp.addEventListener('input',()=>open(true));
+  inp.addEventListener('blur',close);
+  inp.addEventListener('keydown',e=>{
+    if(e.isComposing) return;                                             // 注音選字中的上下鍵與 Enter 不要攔
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+      e.preventDefault(); if(!menu) open(false); if(!menu) return;
+      sel=e.key==='ArrowDown'?(sel+1)%list.length:(sel<=0?list.length:sel)-1;
+      menu.querySelectorAll('.grx-opt').forEach((o,i)=>{ o.classList.toggle('sel',i===sel); if(i===sel) o.scrollIntoView({block:'nearest'}); });
+    }
+    else if(e.key==='Enter'&&menu&&sel>=0){ e.preventDefault(); pick(sel); }
+    else if(e.key==='Escape'&&menu){ e.preventDefault(); e.stopPropagation(); close(); }
+  });
+  btn.addEventListener('mousedown',e=>e.preventDefault());
+  btn.addEventListener('click',()=>{ if(menu){ close(); return; } inp.focus(); open(false); });
+}
 function gcReportDialog(def){
   return new Promise(resolve=>{
     const ov=document.createElement('div'); ov.className='ui-dialog-overlay';
     const cond=grxLoadCond();
     const opts=(smpItems||[]).map(x=>'<option value="'+escapeHtml(x.id)+'">'+escapeHtml((x.name_zh||x.species||'')+' '+x.id)+'</option>').join('');
     const f=(id,label,ph)=>'<div class="field"><label>'+label+'</label><input type="text" id="grx_'+id+'"'+(ph?' placeholder="'+escapeHtml(ph)+'"':'')+'></div>';
+    const fc=(id,label)=>'<div class="field"><label>'+label+'</label><div class="grx-combo"><input type="text" id="grx_'+id+'" autocomplete="off"><button type="button" class="grx-combo-btn" tabindex="-1" aria-label="從填過的名稱挑">▾</button></div></div>';
     const h=t=>'<div class="ftir-hint" style="margin:2px 0 8px;font-weight:600;color:var(--ink)">'+t+'</div>';
     ov.innerHTML='<div class="ui-dialog" role="dialog" aria-modal="true" style="width:min(760px,100%);max-height:92vh;overflow:auto">'
       +'<div class="ui-dialog-msg" style="font-weight:600;margin-bottom:12px">匯出正式報告</div>'
       +'<div class="field"><label>從樣品清單帶入(選填)</label><select id="grx_pick"><option value="">不帶入,自行填寫</option>'+opts+'</select></div>'
       +h('精油基本資料')
-      +'<div class="row3eq">'+f('plant','植物名稱')+f('sci','學名(印成斜體)')+f('src','來源')+'</div>'
+      +'<div class="row3eq">'+fc('plant','植物名稱')+fc('sci','學名(印成斜體)')+f('src','來源')+'</div>'
       +'<div class="row3eq">'+f('method','蒸餾方法')+f('hours','蒸餾時數')+f('ddate','蒸餾日期')+'</div>'
       +'<div class="row3eq">'+f('distiller','蒸餾者')+f('cdate','採集日期')+f('yield','精油收率')+'</div>'
       +h('氣相層析圖譜條件')
@@ -13932,7 +13994,7 @@ function gcReportDialog(def){
       +f('oven','升溫條件','例如 60°C (2 min) → 3°C/min → 240°C (5 min)')
       +'<div class="row3eq">'+f('tline','傳送管線溫度')+f('ionT','質譜離子源溫度')+f('quadT','四極柱溫度')+'</div>'
       +'<div class="row2">'+f('analyst','分析者')+f('adate','分析日期')+'</div>'
-      +'<div class="ftir-hint">留空的欄位會印成「-」。整張表依樣品記在這台電腦,邊打邊存,下次對同一個樣品匯出直接帶回來;新的樣品會帶入最後一次用的層析條件。</div>'
+      +'<div class="ftir-hint">植物名稱和學名點一下可以挑填過的,兩格一起帶入。留空的欄位會印成「-」。整張表依樣品記在這台電腦,邊打邊存,下次對同一個樣品匯出直接帶回來;新的樣品會帶入最後一次用的層析條件。</div>'
       +'<div class="ui-dialog-actions"><button type="button" class="btn btn-ghost" id="grx_cancel">取消</button><button type="button" class="btn btn-primary" id="grx_ok">產生 Word</button></div></div>';
     document.body.appendChild(ov);
     const q=id=>ov.querySelector('#grx_'+id);
@@ -13945,6 +14007,8 @@ function gcReportDialog(def){
     if(saved) GRX_INFO_FIELDS.forEach(k=>{ if(k!=='pick' && saved[k]!=null) setv(k,saved[k]); });
     const saveInfo=()=>{ const o={}; GRX_INFO_FIELDS.forEach(k=>o[k]=q(k).value); grxSaveInfo(infoKey,o); };
     ov.addEventListener('input',saveInfo); ov.addEventListener('change',saveInfo);
+    const namePairs=grxNamePairs();
+    ['plant','sci'].forEach(id=>grxCombo(q(id),namePairs,p=>{ setv('sci',p.sci); if(p.plant) setv('plant',p.plant); saveInfo(); }));
     q('pick').onchange=()=>{ const it=(smpItems||[]).find(x=>x.id===q('pick').value); if(!it) return;
       setv('plant',it.name_zh||''); setv('sci',it.species||''); setv('src',it.source||'');
       setv('method',it.extraction_method||''); setv('ddate',it.extraction_date||'');
