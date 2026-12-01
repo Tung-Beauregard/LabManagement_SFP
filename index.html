@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="app-version" content="2026.12.01.3">
+<meta name="app-version" content="2026.12.01.4">
 <meta name="theme-color" content="#1B4B43" id="metaThemeColor">
 <title>SFPLAB 實驗室管理系統</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔬</text></svg>">
@@ -1006,6 +1006,83 @@
   }
 
 
+  /* ============ 賣場清單 ============ */
+  /* 小卡:主要寫品名,右上角是吊牌的孔 */
+  .shp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:12px;}
+  .shp-card{position:relative;display:flex;flex-direction:column;min-height:140px;padding:14px 14px 11px;text-align:left;font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);cursor:pointer;transition:border-color .12s;}
+  .shp-card:hover{border-color:var(--pine);}
+  .shp-card::after{content:"";position:absolute;top:12px;right:12px;width:9px;height:9px;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line);}
+  .shp-nm{font-size:22px;font-weight:700;line-height:1.3;padding-right:20px;margin-bottom:auto;word-break:keep-all;overflow-wrap:anywhere;}
+  .shp-ft{display:grid;gap:3px;margin-top:14px;padding-top:9px;border-top:1px dashed var(--line);font-size:12px;color:var(--ink-soft);line-height:1.5;}
+  .shp-ft b{color:var(--ink);overflow-wrap:anywhere;}
+  .shp-from{font-size:13.5px;font-weight:600;color:var(--ink);overflow-wrap:anywhere;}
+  .shp-from .where{font-size:11.5px;font-weight:400;color:var(--ink-soft);}
+  .shp-avoid{color:var(--danger);font-weight:600;overflow-wrap:anywhere;}
+  .shp-card.bad{border-color:var(--danger);}
+  .shp-card.bad .shp-from s{color:var(--danger);}
+  .shp-black-tag{display:inline-block;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:var(--pill);background:var(--danger);color:var(--panel);white-space:nowrap;vertical-align:1px;}
+  .shp-count{font-family:var(--mono);font-size:12px;margin-left:5px;}
+  html[data-skin="botanic"] .shp-nm{font-family:var(--serif);}
+  html[data-skin="botanic"][data-theme="night"] .shp-nm{font-family:var(--sans);}
+  html[data-skin="botanic"] .shp-card{transition:transform .15s ease,box-shadow .15s ease,border-color .12s;}
+  html[data-skin="botanic"] .shp-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md);}
+  /* 黑名單提醒:搜尋、詳細頁、表單共用 */
+  .shp-alert{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;background:var(--danger-bg);color:var(--danger-ink);border-left:4px solid var(--danger);border-radius:var(--radius-sm);padding:10px 14px;margin-bottom:12px;font-size:13px;line-height:1.6;overflow-wrap:anywhere;}
+  .shp-alert b{font-size:13.5px;}
+  .shp-alert span{white-space:pre-wrap;}
+  /* 詳細頁:在哪買過,一家一塊 */
+  #shpItemName{font-size:22px;margin-bottom:16px;padding-right:36px;overflow-wrap:anywhere;}
+  .shp-link{background:none;border:none;padding:5px 0;font:inherit;font-size:12px;color:var(--ink-soft);text-decoration:underline;cursor:pointer;}
+  .shp-link.danger{color:var(--danger);}
+  .shp-rename{display:block;margin:-14px 0 10px;}
+  .shp-src{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel-soft);padding:11px 14px;margin-bottom:8px;}
+  .shp-src.black{border-left:4px solid var(--danger);}
+  .shp-src.black .shp-name s{color:var(--danger);}
+  .shp-top{display:flex;justify-content:space-between;align-items:center;gap:12px;}
+  .shp-top .btn{flex-shrink:0;text-decoration:none;}
+  .shp-name{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0;font-size:15.5px;font-weight:700;overflow-wrap:anywhere;}
+  .shp-line{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 14px;}
+  .shp-acts{display:flex;flex-wrap:wrap;gap:0 14px;margin-left:auto;}
+  .shp-meta{font-size:12.5px;color:var(--ink-soft);line-height:1.7;margin-top:3px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+  .shp-nb{white-space:nowrap;}
+  .shp-why{font-size:13.5px;line-height:1.6;margin-top:6px;white-space:pre-wrap;overflow-wrap:anywhere;}
+  /* 詳細頁:留言板 */
+  .shp-post{display:grid;gap:8px;margin-bottom:6px;}
+  .shp-post textarea{width:100%;min-height:70px;resize:vertical;border:1px solid var(--line);border-radius:var(--radius-sm);padding:9px 11px;font-size:13.5px;line-height:1.6;font-family:var(--sans);background:var(--panel-soft);color:var(--ink);}
+  .shp-post textarea[readonly]{background:var(--readonly);color:var(--ink-soft);}
+  .shp-post .btn{justify-self:end;}
+  .shp-msgs{list-style:none;margin:0;padding:0;}
+  .shp-msgs li{padding:10px 0;border-bottom:1px dashed var(--line);}
+  .shp-msgs li:last-child{border-bottom:none;padding-bottom:0;}
+  .shp-msg-top{display:flex;align-items:baseline;gap:10px;font-size:12px;color:var(--ink-soft);font-variant-numeric:tabular-nums;}
+  .shp-msg-top b{font-size:13px;color:var(--ink);}
+  .shp-msg-top .shp-link{margin-left:auto;padding:0;}
+  .shp-msg-text{font-size:14px;line-height:1.7;margin-top:2px;white-space:pre-wrap;overflow-wrap:anywhere;}
+  .shp-none{font-size:13px;color:var(--ink-soft);padding:6px 0;}
+  /* 黑名單列表 */
+  .shp-row{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--danger);border-radius:var(--radius);padding:13px 16px;margin-bottom:10px;}
+  .shp-btns{display:flex;gap:8px;flex-shrink:0;}
+  .shp-chips{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:9px;font-size:12px;color:var(--ink-soft);}
+  .shp-chip{border:1px solid var(--line);border-radius:var(--pill);background:var(--panel);color:var(--pine-deep);font:inherit;font-weight:600;padding:3px 9px;cursor:pointer;overflow-wrap:anywhere;}
+  .shp-chip:hover{border-color:var(--pine);background:var(--hover);}
+  /* 表單提示 */
+  .shp-hint{font-size:12px;line-height:1.6;margin-top:6px;color:var(--ink-soft);overflow-wrap:anywhere;}
+  .shp-err{font-size:12px;line-height:1.6;margin-top:6px;color:var(--danger);font-weight:600;white-space:pre-wrap;overflow-wrap:anywhere;}
+  .shp-err:empty{display:none;}
+  #shp_shop_hint:not(:empty){margin:-8px 0 14px;}
+  #shp_shop_hint .shp-alert{margin:8px 0 0;}
+  @media (max-width:680px){
+    .shp-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+    .shp-card{min-height:128px;padding:12px 12px 10px;}
+    .shp-nm{font-size:19px;}
+    .shp-post textarea{font-size:16px;}
+    .shp-row .btn-sm,.shp-src .btn-sm{padding:8px 12px;font-size:12.5px;}
+    .shp-link{padding:9px 0;}
+    .shp-msg-top .shp-link{padding:6px 0;}
+    .shp-chip{padding:7px 11px;}
+    #shp_shop_hint:not(:empty){margin-top:-4px;}
+  }
+
   /* ============ 介面風格「標本館」:日間 = 植物標本館,夜間 = 實驗室儀表 ============
      用 html[data-skin="botanic"] 疊在原本的日夜主題之上;沒有這個屬性就是原本的經典版,一行都不動 */
   html[data-skin="botanic"]{
@@ -1105,6 +1182,7 @@
   html[data-skin="botanic"] .nav-item[data-page="spectra"] .ic{-webkit-mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><path d='M4 20 V4 M4 20 H20 M7 15 L11 10 L14 13 L19 6'/></svg>");mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><path d='M4 20 V4 M4 20 H20 M7 15 L11 10 L14 13 L19 6'/></svg>");}
   html[data-skin="botanic"] .nav-item[data-page="spectraGallery"] .ic{-webkit-mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><path d='M4 5 H20 V19 H4 Z M4 16 L9 11 L13 15 L16 12 L20 16 M16 9 L16 9'/></svg>");mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><path d='M4 5 H20 V19 H4 Z M4 16 L9 11 L13 15 L16 12 L20 16 M16 9 L16 9'/></svg>");}
   html[data-skin="botanic"] .nav-item[data-page="chemPurchase"] .ic{-webkit-mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><path d='M3 4 H6 L8 15 H19 L21 8 H7 M9 19 L9 19 M18 19 L18 19'/></svg>");mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><path d='M3 4 H6 L8 15 H19 L21 8 H7 M9 19 L9 19 M18 19 L18 19'/></svg>");}
+  html[data-skin="botanic"] .nav-item[data-page="shops"] .ic{-webkit-mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><path d='M4 11 V20 H20 V11 M5 4 H19 L21 9 C21 12 17 12 16.5 9.5 C16 12 12.5 12 12 9.5 C11.5 12 8 12 7.5 9.5 C7 12 3 12 3 9 Z M10 20 V15 H14 V20'/></svg>");mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><path d='M4 11 V20 H20 V11 M5 4 H19 L21 9 C21 12 17 12 16.5 9.5 C16 12 12.5 12 12 9.5 C11.5 12 8 12 7.5 9.5 C7 12 3 12 3 9 Z M10 20 V15 H14 V20'/></svg>");}
   html[data-skin="botanic"] .nav-item[data-page="softwareBackup"] .ic{-webkit-mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><path d='M4 4 H16 L20 8 V20 H4 Z M8 4 V9 H15 V4 M8 20 V14 H16 V20'/></svg>");mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><path d='M4 4 H16 L20 8 V20 H4 Z M8 4 V9 H15 V4 M8 20 V14 H16 V20'/></svg>");}
   html[data-skin="botanic"] .nav-item[data-page="adminTools"] .ic{-webkit-mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><path d='M3 9 H21 V19 H3 Z M8 9 V6 H16 V9 M3 13 H21'/></svg>");mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><path d='M3 9 H21 V19 H3 Z M8 9 V6 H16 V9 M3 13 H21'/></svg>");}
   html[data-skin="botanic"] .nav-item[data-page="superAdminTools"] .ic{-webkit-mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><path d='M12 3 L20 6 V12 C20 16 16 19 12 21 C8 19 4 16 4 12 V6 Z M9 12 L11 14 L15 10'/></svg>");mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><path d='M12 3 L20 6 V12 C20 16 16 19 12 21 C8 19 4 16 4 12 V6 Z M9 12 L11 14 L15 10'/></svg>");}
@@ -1263,6 +1341,7 @@
       <button class="nav-item" data-page="todoList"><span class="ic">✅</span> 待辦事項</button>
       <button class="nav-item" data-page="instrumentManual"><span class="ic">📖</span> 儀器使用步驟</button><button class="nav-item" id="navSpectra" data-page="spectra"><span class="ic">📈</span> 圖譜分析</button><button class="nav-item" id="navSpectraGallery" data-page="spectraGallery"><span class="ic">🖼️</span> 圖譜</button>
       <button class="nav-item" data-page="chemPurchase"><span class="ic">🛒</span> 採買及報修</button>
+      <button class="nav-item" data-page="shops"><span class="ic">🏪</span> 賣場清單</button>
       <div style="flex:1;"></div>
       <button class="nav-item" id="navSoftwareBackup" data-page="softwareBackup" style="display:none;"><span class="ic">💾</span> 軟體備份</button>
       <button class="nav-item nav-item-admin-pinned" id="navAdminTools" data-page="adminTools" style="display:none;"><span class="ic">🧰</span> 管理員功能</button>
@@ -2724,6 +2803,87 @@
         </div>
       </div>
     </div>
+    <!-- ================= PAGE: 賣場清單 ================= -->
+    <section class="page" id="page-shops">
+      <div class="hdr">
+        <div>
+          <h1>賣場清單</h1>
+          <div class="sub">SFPLAB · SHOPS</div>
+        </div>
+        <div class="stats">
+          <div class="stat"><div class="n" id="shpStatItems">0</div><div class="l">買過的東西</div></div>
+          <div class="stat"><div class="n" id="shpStatShops">0</div><div class="l">賣場</div></div>
+          <div class="stat"><div class="n" id="shpStatBlack" style="color:var(--danger);">0</div><div class="l">黑名單</div></div>
+        </div>
+      </div>
+      <div class="sp-tabs" id="shpTabs">
+        <button class="sp-tab active" type="button" data-shp-tab="items">買過的東西</button>
+        <button class="sp-tab" type="button" data-shp-tab="black">黑名單<span class="shp-count" id="shpTabBlack"></span></button>
+      </div>
+      <div class="toolbar">
+        <input type="text" id="shpSearch" aria-label="搜尋賣場清單" placeholder="搜尋東西或賣場,例如:牛皮紙">
+        <button class="btn btn-primary" type="button" id="shpAddBtn" disabled>＋ 記一筆</button>
+        <button class="btn btn-primary" type="button" id="shpBlackAddBtn" style="display:none;" disabled>＋ 加入黑名單</button>
+      </div>
+      <div id="shpAlerts"></div>
+      <div id="shpBody"><div class="skeleton-row"></div><div class="skeleton-row"></div><div class="skeleton-row sk-sm"></div></div>
+    </section>
+
+    <!-- 點小卡打開:在哪買過,加一個留言板。留言框是固定的,即時同步時只換它上下的清單,打到一半的字(包括注音選字)不會不見。
+         三個彈窗的先後順序不要換:表單會疊在詳細頁上面,Esc 關的是排在最後面的那個 -->
+    <div class="overlay" id="shpItemOverlay">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="shpItemName">
+        <button class="close" type="button" aria-label="關閉" id="shpItemClose">✕</button>
+        <h2 id="shpItemName"></h2>
+        <button type="button" class="shp-link shp-rename" id="shpRename" style="display:none;">✎ 改品名</button>
+        <div id="shpItemAlert"></div>
+        <div class="section-title first">在哪買過</div>
+        <div id="shpSrcList"></div>
+        <button type="button" class="btn btn-ghost btn-sm" id="shpMoreBtn">＋ 在別家買到</button>
+        <div class="section-title">留言板<span class="shp-count" id="shpMsgCount"></span></div>
+        <div class="shp-post">
+          <textarea id="shpMsg" aria-label="寫留言" maxlength="2000" placeholder="用起來怎麼樣?例如:厚度剛好,但出貨等了三天"></textarea>
+          <button type="button" class="btn btn-primary btn-sm" id="shpMsgSend">送出</button>
+        </div>
+        <div id="shpMsgList"></div>
+      </div>
+    </div>
+
+    <!-- 賣場清單:記一筆 / 修改購買紀錄 -->
+    <div class="overlay" id="shpFormOverlay">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="shpFormTitle">
+        <button class="close" type="button" aria-label="關閉" id="shpFormClose">✕</button>
+        <h2 id="shpFormTitle">記一筆</h2>
+        <div class="field"><label for="shp_item">買了什麼 *</label><input type="text" id="shp_item" list="shp_items" maxlength="60" placeholder="例如:牛皮紙" autocomplete="off"><datalist id="shp_items"></datalist><div class="shp-err" id="shp_item_err"></div></div>
+        <div class="field row3">
+          <div><label for="shp_shop">在哪家買 *</label><input type="text" id="shp_shop" list="shp_shops" maxlength="60" placeholder="賣場名稱" autocomplete="off"><datalist id="shp_shops"></datalist><div class="shp-err" id="shp_shop_err"></div></div>
+          <div><label for="shp_where">在哪裡</label><select id="shp_where"></select></div>
+        </div>
+        <div id="shp_shop_hint"></div>
+        <div class="field"><label for="shp_url">商品連結</label><input type="text" id="shp_url" inputmode="url" placeholder="選填,下次點了就能直接買" autocomplete="off"><div class="shp-err" id="shp_url_err"></div></div>
+        <div class="field row3eq">
+          <div><label for="shp_spec">規格</label><input type="text" id="shp_spec" maxlength="100" placeholder="80 g、A1"></div>
+          <div><label for="shp_price">價格</label><input type="number" id="shp_price" min="0" step="any" inputmode="decimal"><div class="shp-err" id="shp_price_err"></div></div>
+          <div><label for="shp_date">購買日期</label><input type="date" id="shp_date" min="2000-01-01"><div class="shp-err" id="shp_date_err"></div></div>
+        </div>
+        <div class="field" id="shp_msg_field"><label for="shp_msg">留言</label><textarea id="shp_msg" rows="2" maxlength="2000" placeholder="選填,會放到這樣東西的留言板"></textarea></div>
+        <div class="modal-actions"><button class="btn btn-ghost" type="button" id="shpFormCancel">取消</button><button class="btn btn-primary" type="button" id="shpFormSave">儲存</button></div>
+      </div>
+    </div>
+
+    <!-- 賣場清單:加入黑名單 / 修改黑名單 -->
+    <div class="overlay" id="shpBlackOverlay">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="shpBlackTitle" style="max-width:480px;">
+        <button class="close" type="button" aria-label="關閉" id="shpBlackClose">✕</button>
+        <h2 id="shpBlackTitle">加入黑名單</h2>
+        <div class="field row3">
+          <div><label for="shp_b_name">賣場名稱 *</label><input type="text" id="shp_b_name" list="shp_shops" maxlength="60" autocomplete="off"><div class="shp-err" id="shp_b_name_err"></div></div>
+          <div><label for="shp_b_where">在哪裡</label><select id="shp_b_where"></select></div>
+        </div>
+        <div class="field"><label for="shp_b_why">發生什麼事 *</label><textarea id="shp_b_why" rows="3" maxlength="1000" placeholder="例如:尺寸和標示差很多,要求退貨後就不回訊息"></textarea><div class="shp-err" id="shp_b_why_err"></div></div>
+        <div class="modal-actions"><button class="btn btn-ghost" type="button" id="shpBlackCancel">取消</button><button class="btn btn-danger" type="button" id="shpBlackSave">加入黑名單</button></div>
+      </div>
+    </div>
     <section class="page" id="page-todoList">
       <div class="hdr">
         <div>
@@ -4064,7 +4224,7 @@ document.addEventListener('keydown', (e)=>{
 })();
 /* ---- 搜尋框記憶:切到別頁再回來,關鍵字還在(只保留到分頁關閉) ---- */
 (function(){
-  ['search','matSearch','smpSearch','libSearch','culSearch','iulSearch','galSearch','cmpHistorySearch','todoDoneSearch'].forEach(id=>{
+  ['search','matSearch','smpSearch','libSearch','culSearch','iulSearch','galSearch','cmpHistorySearch','todoDoneSearch','shpSearch'].forEach(id=>{
     const el=document.getElementById(id); if(!el) return;
     try{ const v=sessionStorage.getItem('sfplab-search-'+id); if(v) el.value=v; }catch(_e){}
     el.addEventListener('input',()=>{ try{ sessionStorage.setItem('sfplab-search-'+id, el.value); }catch(_e){} });
@@ -4083,9 +4243,9 @@ setTimeout(()=>document.body.classList.add('app-ready'), 8000);
 /* ============ Ctrl+K 快速搜尋:頁面、動作、藥品、試材、樣品、儀器、圖書 ============ */
 const CMDK_PAGES=[['dashboard','首頁'],['chemicals','藥品清單'],['materials','試材清單'],['samples','樣品清單'],['library','圖書借閱'],
   ['chemUsageLog','藥品使用登記'],['instrumentUsageLog','儀器使用登記'],['dutyRoster','值週生'],['todoList','待辦事項'],['instrumentManual','儀器使用步驟'],
-  ['spectra','圖譜分析'],['spectraGallery','圖譜'],['chemPurchase','採買及報修'],['softwareBackup','軟體備份'],['adminTools','管理員功能'],['superAdminTools','總管理員功能'],['admin','帳號管理']];
+  ['spectra','圖譜分析'],['spectraGallery','圖譜'],['chemPurchase','採買及報修'],['shops','賣場清單'],['softwareBackup','軟體備份'],['adminTools','管理員功能'],['superAdminTools','總管理員功能'],['admin','帳號管理']];
 const CMDK_ACTIONS=[['新增藥品','addBtn','chemicals'],['新增試材','matAddBtn','materials'],['新增樣品','smpAddBtn','samples'],['新增待辦','todoAddBtn','todoList'],
-  ['新增圖書','libAddBtn','library'],['登記藥品使用','culAddBtn','chemUsageLog'],['登記儀器使用','iulAddBtn','instrumentUsageLog'],['新增比價','cmpAddBtn','chemPurchase']];
+  ['新增圖書','libAddBtn','library'],['登記藥品使用','culAddBtn','chemUsageLog'],['登記儀器使用','iulAddBtn','instrumentUsageLog'],['新增比價','cmpAddBtn','chemPurchase'],['賣場清單記一筆','shpAddBtn','shops']];
 function cmdkIndex(){
   const out=[];
   const visiblePage=p=>{ const nb=document.querySelector('.nav-item[data-page="'+p+'"]'); return nb && nb.style.display!=='none'; };
@@ -4111,6 +4271,12 @@ function cmdkIndex(){
     run:()=>{ switchPage('spectraGallery'); openGalDetail(s.id); }}));
   (cpItems||[]).forEach(i=>out.push({g:'採買及報修',label:i.name_zh||i.name_en||i.id,sub:[CP_STAGE_LABEL[i.status],i.vendor,(i.created_at||'').slice(0,10)].filter(Boolean).join(' · '),
     kw:[i.name_en,i.cas,i.vendor,i.note,i.id].filter(Boolean).join(' '),run:()=>{ switchPage('chemPurchase'); openCpDetail(i.id); }}));
+  // 賣場名稱可能很長,說明太長會把左邊的品名擠成一字一行,所以只取前 10 個字
+  const shp=shpModel(), cut=t=>t.length>10?t.slice(0,10)+'…':t;
+  shp.cards.forEach(x=>out.push({g:'賣場清單',label:x.name,sub:[cut(shpLine(x.last.buy.shop))+(x.last.black?'(黑名單)':''),shpStr(x.last.buy.date)].filter(Boolean).join(' · '),
+    kw:['買',...x.words].join(' '),run:()=>{ switchPage('shops'); openShpItem(x.id); }}));
+  shp.black.forEach(b=>out.push({g:'賣場黑名單',label:shpLine(b.name),sub:[shpStr(b.where),shpDay(b.created_at)&&shpDay(b.created_at)+' 列入'].filter(Boolean).join(' · '),
+    kw:['黑名單',shpStr(b.why)].join(' '),run:()=>{ switchPage('shops'); shpShow('black',shpLine(b.name)); }}));
   const todayIso=localDateISO();
   (iulItems||[]).filter(r=>(r.date||'')>=todayIso).sort((a,b)=>((a.date||'')+(a.start_time||'')).localeCompare((b.date||'')+(b.start_time||''))).forEach(r=>out.push({g:'儀器預約',label:r.instrument||'',sub:[r.date,(r.start_time||'')+'–'+(r.end_time||''),r.user_code].filter(Boolean).join(' · '),
     kw:['預約',r.purpose,r.user_code].filter(Boolean).join(' '),run:()=>{ switchPage('instrumentUsageLog'); const q=document.getElementById('iulSearch'); if(q){ q.value=r.instrument||''; renderIulAll(); } }}));
@@ -10514,6 +10680,494 @@ document.getElementById('libFilterCategory').addEventListener('change',renderLib
 document.getElementById('libFilterStatus').addEventListener('change',renderLibraryAll);
 
 /* ======================================================
+   賣場清單:東西在哪家買過、一樣東西一個留言板、黑名單
+   獨立的一頁,和「採買及報修」無關。四個集合都是一筆一份文件,多人同時寫不會互相蓋掉:
+     shop-items      品名。同名的(shpNorm 相同)當成同一樣東西,合成一張小卡,兩個人同時新增同一樣也不會變成兩張
+     shop-buys       每買一次記一筆;詳細頁一家只列最新的那筆。沒有購買紀錄的東西不顯示小卡(品名和留言留著,再記同一樣就回來)
+     shop-messages   留言,一則一份文件
+     shop-blacklist  黑名單,一家一份;文件代號由賣場名稱算出來,同一家加不了第二次。大家都能加入、修改、移出
+   賣場的真實名稱只放在資料庫,不要寫進程式碼(這個 repo 是公開的)
+====================================================== */
+const SHP_COL = { items:'shop-items', buys:'shop-buys', msgs:'shop-messages', black:'shop-blacklist' };
+const SHP_PLACES = ['蝦皮','PChome','momo','露天','官網','實體店面','其他'];
+const SHP_NAME_MAX = 60, SHP_URL_MAX = 2000;       // 字數上限要和安全規則一致;留言 2000、原因 1000、規格 100 由輸入框的 maxlength 擋
+let shpData = { items:[], buys:[], msgs:[], black:[] };
+const shpGot = new Set();                          // 收到第一次資料的集合;四個都到齊才畫,免得先閃「還沒有紀錄」
+let shpDenied = false, shpCache = null;            // shpDenied:安全規則還沒放行;shpCache:整理好的資料,資料一變就清掉
+let shpTab = 'items', shpOpenId = null, shpItemSession = 0;   // shpItemSession:詳細頁第幾次打開,送出留言回來時認得是不是同一次
+let shpForm = {}, shpBForm = {};                   // 開著的那張表單;每次打開都換新物件,存完回來時認得是不是同一張
+
+const shpEl = id=>document.getElementById(id);
+const shpStr = v=>(v===null || v===undefined || typeof v==='object') ? '' : String(v);
+const shpLine = v=>shpStr(v).replace(/\s+/g,' ').trim();
+/* 比對用:全形半形、大小寫、空白和看不見的字元都不算不同(「CR2032 電池」和「cr2032電池」是同一樣) */
+const shpNorm = v=>shpStr(v).normalize('NFKC').replace(/[\s\p{Cf}]+/gu,'').toLowerCase();
+const shpDay = iso=>{ const d = new Date(shpStr(iso)); return isNaN(d) ? '' : localDateISO(d); };
+const shpWho = (uid,code)=>{ const a = findAccount(uid); return (a && (a.name||a.code)) || shpStr(code) || '-'; };
+const shpPrice = v=>(v===null || v===undefined || v==='' || !isFinite(v)) ? '' : '$'+Number(v).toLocaleString('en-US');
+const shpTag = t=>t ? ` <span class="plain-tag">${escapeHtml(t)}</span>` : '';
+const shpHref = u=>{ const s = shpStr(u).trim(); return /^https?:\/\/\S+$/i.test(s) ? s : ''; };      // 資料庫裡的連結也只認 http(s)
+const shpBlackId = key=>'s:'+key.replace(/\//g,'／');                                                  // 文件代號不能有 /
+const shpStamp = ()=>({ created_by:currentUser.code||'', created_by_uid:currentUser.uid, created_at:new Date().toISOString() });
+/* 新的在前:先比購買日期(沒填日期的排最後),同一天再比記錄的時間 */
+const shpNewer = (a,b)=>shpStr(b.date).localeCompare(shpStr(a.date)) || shpStr(b.created_at).localeCompare(shpStr(a.created_at));
+const shpOlder = (a,b)=>shpStr(a.created_at).localeCompare(shpStr(b.created_at)) || shpStr(a._doc_id).localeCompare(shpStr(b._doc_id));
+
+/* 商品連結:可以貼分享出來的整段文字,只取裡面的網址;少了 https:// 就補上。空的回傳 '',看不出網址回傳 null */
+function shpCleanUrl(v){
+  const t = String(v||'').trim();
+  if(!t) return '';
+  let s = /^https?:\/\/\S+$/i.test(t) ? t : ((/https?:\/\/[^\s<>"'\uFF0C\u3002\uFF01\uFF1F\u3001\uFF1B\uFF08\uFF09\u300C\u300D\u300E\u300F\u3010\u3011]+/i.exec(t)||[])[0]||'');      // 遇到全形標點就當網址結束
+  if(!s && /^[a-z0-9-]+(\.[a-z0-9-]+)+([/?#]\S*)?$/i.test(t)) s = 'https://'+t;
+  try{ const u = new URL(s); return /^https?:$/.test(u.protocol) && u.hostname.includes('.') ? u.href : null; }catch(_e){ return null; }
+}
+/* 把四個集合整理成畫面要用的樣子。
+   groups:品名 → 一樣東西 {id, name, docs, src, msgs, last, good, find};src 一家一筆,新的在前;
+   last 是上次買的那家,good 是最近一家不在黑名單的;find 是搜尋用的文字,words 給 Ctrl+K 用 */
+function shpModel(){
+  if(shpCache) return shpCache;
+  const black = new Map(), groups = new Map(), byDoc = new Map(), shops = new Map();
+  shpData.black.slice().sort(shpOlder).forEach(b=>{ const k = shpNorm(b.name); if(k) black.set(k,b); });
+  shpData.items.slice().sort(shpOlder).forEach(d=>{
+    const k = shpNorm(d.name); if(!k) return;
+    if(!groups.has(k)) groups.set(k, { id:d._doc_id, name:shpLine(d.name), docs:[], src:[], msgs:[], words:[] });
+    groups.get(k).docs.push(d); byDoc.set(d._doc_id, groups.get(k));
+  });
+  shpData.buys.slice().sort(shpNewer).forEach(b=>{
+    const g = byDoc.get(b.item_id), k = shpNorm(b.shop); if(!g || !k) return;
+    let s = g.src.find(x=>x.key===k);
+    if(!s){ s = { key:k, buy:b, url:'', black:black.get(k)||null }; g.src.push(s); }
+    if(!s.url) s.url = shpHref(b.url);              // 最近這筆沒貼連結,就用之前那筆的
+    g.words.push(shpStr(b.shop), shpStr(b.where), shpStr(b.spec));
+    if(!shops.has(k)) shops.set(k, { name:shpLine(b.shop), where:'', items:[] });
+    const sh = shops.get(k);
+    if(!sh.where) sh.where = shpStr(b.where);
+    if(!sh.items.includes(g)) sh.items.push(g);
+  });
+  black.forEach((b,k)=>{ if(!shops.has(k)) shops.set(k, { name:shpLine(b.name), where:shpStr(b.where), items:[] }); });
+  shpData.msgs.slice().sort((a,b)=>shpOlder(b,a)).forEach(m=>{ const g = byDoc.get(m.item_id); if(g){ g.msgs.push(m); g.words.push(shpStr(m.text)); } });
+  groups.forEach(g=>{
+    g.last = g.src[0]||null; g.good = g.src.find(s=>!s.black)||null;
+    g.find = [g.name, ...g.words].map(shpNorm).join('\n');
+  });
+  const day = g=>shpStr(g.last.buy.date) || shpDay(g.last.buy.created_at);
+  const cards = [...groups.values()].filter(g=>g.last)
+    .sort((a,b)=>day(b).localeCompare(day(a)) || shpStr(b.last.buy.created_at).localeCompare(shpStr(a.last.buy.created_at)));
+  shpCache = { black, groups, byDoc, shops, cards };
+  return shpCache;
+}
+/* 內容沒變就不動 DOM:即時同步常常只是別的資料變了,重畫會讓選取中的文字和鍵盤焦點跑掉 */
+function shpSetHtml(id, html){ const el = shpEl(id); if(el._shpHtml!==html){ el.innerHTML = html; el._shpHtml = html; } }
+function shpFail(e, what){
+  console.error('shops:', what, e);
+  notify((e && e.code==='permission-denied') ? `${what}失敗:沒有權限,請重新整理後再試一次。` : `${what}失敗,請檢查網路後再試一次。`);
+}
+
+/* ---- 主畫面 ---- */
+function shpCardHTML(g){
+  const last = g.last, shop = escapeHtml(last.buy.shop), where = shpStr(last.buy.where);
+  let ft;
+  if(last.black){
+    ft = `<span>上次買 <span class="shp-black-tag">黑名單</span></span><span class="shp-from"><s>${shop}</s></span>`
+      + (g.good ? `<span>改買 <b>${escapeHtml(g.good.buy.shop)}</b></span>` : '<span>還沒有其他家</span>');
+  }else{
+    ft = `<span>上次買</span><span class="shp-from">${shop}${where ? ` <span class="where">${escapeHtml(where)}</span>` : ''}</span>`;
+  }
+  ft += `<span>${g.msgs.length ? g.msgs.length+' 則留言' : '還沒有留言'}</span>`;
+  const avoid = last.black ? [] : g.src.filter(s=>s.black);
+  if(avoid.length) ft += `<span class="shp-avoid">避開 ${avoid.length===1 ? escapeHtml(avoid[0].buy.shop) : avoid.length+' 家'}</span>`;
+  return `<button type="button" class="shp-card${last.black?' bad':''}" data-shp-item="${escapeHtml(g.id)}"><span class="shp-nm">${escapeHtml(g.name)}</span><span class="shp-ft">${ft}</span></button>`;
+}
+function shpBlackMeta(b){
+  return `${escapeHtml(shpWho(b.created_by_uid,b.created_by))} 在 ${escapeHtml(shpDay(b.created_at)||'-')} 列入`
+    + (b.updated_at ? `,${escapeHtml(shpWho(b.updated_by_uid,b.updated_by))} 在 ${escapeHtml(shpDay(b.updated_at)||'-')} 改過` : '');
+}
+function shpBlackRowHTML(key, b){
+  const its = shpModel().shops.get(key).items, k = escapeHtml(key);
+  return `<div class="shp-row"><div class="shp-top"><div class="shp-name">${escapeHtml(b.name)}${shpTag(b.where)}</div>
+      <div class="shp-btns"><button type="button" class="btn btn-ghost btn-sm" data-shp-edit="${k}">修改</button><button type="button" class="btn btn-ghost btn-sm" data-shp-unblack="${k}">移出</button></div></div>
+    <div class="shp-why">${escapeHtml(b.why)}</div>
+    <div class="shp-meta">${shpBlackMeta(b)}</div>
+    ${its.length ? `<div class="shp-chips">買過 ${its.map(g=>`<button type="button" class="shp-chip" data-shp-item="${escapeHtml(g.id)}">${escapeHtml(g.name)}</button>`).join('')}</div>` : ''}</div>`;
+}
+function renderShpPage(){
+  const ready = !shpDenied && shpGot.size===4, m = shpModel(), onItems = shpTab==='items';
+  shpEl('shpStatItems').textContent = m.cards.length;
+  shpEl('shpStatShops').textContent = m.shops.size;
+  shpEl('shpStatBlack').textContent = m.black.size;
+  shpEl('shpTabBlack').textContent = m.black.size || '';
+  document.querySelectorAll('#shpTabs .sp-tab').forEach(b=>b.classList.toggle('active', b.dataset.shpTab===shpTab));
+  shpEl('shpSearch').placeholder = onItems ? '搜尋東西或賣場,例如:牛皮紙' : '搜尋黑名單';
+  shpEl('shpAddBtn').style.display = onItems ? '' : 'none';
+  shpEl('shpBlackAddBtn').style.display = onItems ? 'none' : '';
+  shpEl('shpAddBtn').disabled = shpEl('shpBlackAddBtn').disabled = !ready;
+  if(shpDenied){
+    shpSetHtml('shpAlerts', '');
+    shpSetHtml('shpBody', '<div class="empty"><b>賣場清單還沒開通</b>管理員要先在 Firebase 更新安全規則,更新好後重新整理這一頁就能用</div>');
+    return;
+  }
+  if(!ready) return;                                // 還在載入,維持骨架畫面
+  const raw = shpEl('shpSearch').value.trim(), q = shpNorm(raw), black = [...m.black];
+  let alerts = '', body = '';
+  if(onItems){
+    // 搜尋的字對到黑名單的賣場,先跳紅色提醒(只打一個字時對到的太多,不跳)
+    const hit = q.length>1 ? black.filter(([k])=>k.includes(q)) : [];
+    alerts = hit.map(([,b])=>`<div class="shp-alert"><b>${escapeHtml(b.name)}在黑名單</b><span>${escapeHtml(b.why)}</span></div>`).join('');
+    const list = m.cards.filter(g=>!q || g.find.includes(q));
+    if(list.length) body = `<div class="shp-grid">${list.map(shpCardHTML).join('')}</div>`;
+    else if(!q) body = '<div class="empty"><b>還沒有紀錄</b>買到東西就按「＋ 記一筆」,寫下在哪家買,下次大家就找得到</div>';
+    else if(!hit.length) body = `<div class="empty"><b>還沒有人記過「${escapeHtml(raw)}」</b>買到之後記一筆,下次大家就找得到</div>`;
+  }else{
+    const list = black.filter(([k,b])=>!q || [b.name, b.where, b.why, ...m.shops.get(k).items.map(g=>g.name)].map(shpNorm).join('\n').includes(q))
+      .sort((x,y)=>shpOlder(y[1],x[1]));
+    body = list.length ? list.map(([k,b])=>shpBlackRowHTML(k,b)).join('')
+      : `<div class="empty"><b>${q ? '黑名單裡沒有符合的賣場' : '目前沒有黑名單'}</b></div>`;
+  }
+  shpSetHtml('shpAlerts', alerts);
+  shpSetHtml('shpBody', body);
+}
+/* 切換分頁並設定搜尋字。搜尋字另外記在 sessionStorage(靠 input 事件),所以程式改了值要自己送出事件 */
+function shpShow(tab, search){
+  shpTab = tab;
+  const s = shpEl('shpSearch');
+  s.value = search||'';
+  s.dispatchEvent(new Event('input',{bubbles:true}));       // 會順便重畫
+}
+function renderShpAll(){
+  shpCache = null;
+  renderShpPage();
+  renderShpItem();
+  if(shpEl('shpFormOverlay').classList.contains('show')) shpShopHint();      // 記到一半時,別人剛把這家列入黑名單
+}
+/* 安全規則還沒放行時四個集合都讀不到:這一頁自己寫「還沒開通」,不跳「同步中斷」 */
+function shpStartSync(){
+  shpGot.clear(); shpDenied = false;
+  Object.keys(SHP_COL).forEach(kind=>{
+    watchCollection(db.collection(SHP_COL[kind]), rows=>{ shpData[kind] = rows; shpGot.add(kind); renderShpAll(); }, SHP_COL[kind], err=>{
+      if(!err || err.code!=='permission-denied' || shpGot.has(kind)) return false;
+      console.warn(SHP_COL[kind]+': not allowed by the security rules yet');
+      shpDenied = true; renderShpAll(); return true;
+    });
+  });
+}
+
+/* ---- 詳細頁:在哪買過、留言板 ---- */
+function shpCurrent(){ return (shpOpenId && shpModel().byDoc.get(shpOpenId)) || null; }
+function shpCanRename(g){ return isAdmin() || (!!currentUser && g.docs.every(d=>d.created_by_uid===currentUser.uid)); }
+function shpSrcHTML(s, isLast){
+  const b = s.buy, key = escapeHtml(s.key), id = escapeHtml(b._doc_id);
+  const meta = [shpStr(b.spec), shpPrice(b.price), shpStr(b.date)].filter(Boolean).map(escapeHtml).concat(`<span class="shp-nb">${escapeHtml(shpWho(b.created_by_uid,b.created_by))} 買的</span>`).join(' · ');
+  // 記錄的人和管理員可以修改、刪除這筆購買紀錄;黑名單大家都能動
+  const own = canEdit(b) ? `<button type="button" class="shp-link" data-shp-buyedit="${id}">修改紀錄</button><button type="button" class="shp-link" data-shp-buydel="${id}">刪除紀錄</button>` : '';
+  if(s.black) return `<div class="shp-src black"><div class="shp-name"><s>${escapeHtml(b.shop)}</s> <span class="shp-black-tag">黑名單</span></div>
+    <div class="shp-why">${escapeHtml(s.black.why)}</div>
+    <div class="shp-line"><div class="shp-meta">${shpBlackMeta(s.black)}<br>${meta}</div><div class="shp-acts">${own}<button type="button" class="shp-link" data-shp-unblack="${key}">移出黑名單</button></div></div></div>`;
+  return `<div class="shp-src"><div class="shp-top"><div class="shp-name">${escapeHtml(b.shop)}${shpTag(b.where)}${isLast ? ' <span class="plain-tag">上次買</span>' : ''}</div>${s.url ? `<a class="btn btn-ghost btn-sm" href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer">開賣場 ↗</a>` : ''}</div>
+    <div class="shp-line"><div class="shp-meta">${meta}</div><div class="shp-acts">${own}<button type="button" class="shp-link danger" data-shp-black="${key}">列入黑名單</button></div></div></div>`;
+}
+function renderShpItem(){
+  const ov = shpEl('shpItemOverlay');
+  if(!ov.classList.contains('show')) return;
+  const g = shpCurrent();
+  if(!g){ ov.classList.remove('show'); return; }              // 品名那份文件不見了
+  const last = g.last, me = currentUser && currentUser.uid;
+  shpEl('shpItemName').textContent = g.name;
+  shpEl('shpRename').style.display = shpCanRename(g) ? '' : 'none';
+  shpSetHtml('shpItemAlert', last && last.black
+    ? `<div class="shp-alert"><b>上次買的${escapeHtml(last.buy.shop)}在黑名單</b><span>${g.good ? `建議改買${escapeHtml(g.good.buy.shop)}。` : '目前還沒有其他家,買到更好的請記一筆。'}</span></div>` : '');
+  const src = [...g.src.filter(s=>!s.black), ...g.src.filter(s=>s.black)];      // 黑名單排最後
+  shpSetHtml('shpSrcList', src.length ? src.map(s=>shpSrcHTML(s, s===last)).join('')
+    : '<div class="shp-none">這樣東西已經沒有購買紀錄,主畫面不會再顯示這張小卡。</div>');
+  shpEl('shpMsgCount').textContent = g.msgs.length || '';
+  shpSetHtml('shpMsgList', g.msgs.length
+    ? `<ul class="shp-msgs">${g.msgs.map(m=>`<li><div class="shp-msg-top"><b>${escapeHtml(shpWho(m.created_by_uid,m.created_by))}</b><span>${escapeHtml(shpDay(m.created_at))}</span>${isAdmin() || (me && m.created_by_uid===me) ? `<button type="button" class="shp-link" data-shp-msgdel="${escapeHtml(m._doc_id)}">刪除</button>` : ''}</div><div class="shp-msg-text">${escapeHtml(m.text)}</div></li>`).join('')}</ul>`
+    : '<div class="shp-none">還沒有人留言,用過的人可以寫一下。</div>');
+}
+function shpMsgBusy(on){
+  shpEl('shpMsg').readOnly = on;
+  shpEl('shpMsgSend').disabled = on;
+  shpEl('shpMsgSend').textContent = on ? '送出中…' : '送出';
+}
+function openShpItem(id){
+  if(!shpModel().byDoc.has(id)) return;
+  const ov = shpEl('shpItemOverlay');
+  shpOpenId = id; shpItemSession++;
+  shpEl('shpMsg').value = ''; shpMsgBusy(false);
+  ov.classList.add('show');
+  renderShpItem();
+  ov.scrollTop = 0; ov.querySelector('.modal').scrollTop = 0;
+}
+function closeShpItem(){ shpEl('shpItemOverlay').classList.remove('show'); }
+/* 送出成功才清空留言框;失敗時打的字留著。送出期間留言框唯讀、按鈕停用,不會重複送出 */
+async function shpSendMsg(){
+  const g = shpCurrent(), ta = shpEl('shpMsg'), text = ta.value.trim(), session = shpItemSession;
+  if(!g || !currentUser || ta.readOnly) return;
+  if(!shpNorm(text)){ ta.focus(); return; }
+  shpMsgBusy(true);
+  let ok = true;
+  try{ await db.collection(SHP_COL.msgs).doc().set({ item_id:g.id, text, ...shpStamp() }); showToast('已送出留言'); }
+  catch(e){ ok = false; shpFail(e, '送出留言'); }
+  if(session!==shpItemSession) return;                          // 這段時間已經關掉、改開別張
+  shpMsgBusy(false);
+  if(!ok) return;
+  ta.value = '';
+  if(window.matchMedia('(hover:hover)').matches) ta.focus({preventScroll:true});      // 手機不要又把鍵盤叫出來
+}
+async function shpDeleteMsg(id){
+  if(!await confirmDialog('刪除這則留言?', {okText:'刪除'})) return;
+  try{ await db.collection(SHP_COL.msgs).doc(id).delete(); showToast('已刪除留言'); }
+  catch(e){ shpFail(e, '刪除留言'); }
+}
+async function shpDeleteBuy(id){
+  const b = shpData.buys.find(x=>x._doc_id===id); if(!b) return;
+  const m = shpModel(), g = m.byDoc.get(b.item_id), only = !!g && shpData.buys.filter(x=>m.byDoc.get(x.item_id)===g).length===1;
+  if(!await confirmDialog(`刪除${b.date ? shpStr(b.date)+' ' : ''}在「${shpLine(b.shop)}」買的這筆紀錄?`
+    + (only ? `\n這是「${g.name}」唯一的購買紀錄,刪掉後主畫面就不會再顯示這張小卡。` : ''), {okText:'刪除'})) return;
+  try{ await db.collection(SHP_COL.buys).doc(id).delete(); showToast('已刪除購買紀錄'); }
+  catch(e){ shpFail(e, '刪除購買紀錄'); return; }
+  const now = shpCurrent();
+  if(now && !now.last && !shpEl('shpMsg').value.trim()) closeShpItem();      // 小卡沒了就收起詳細頁;留言打到一半就先不關
+}
+/* 改品名:同一樣東西可能有好幾份品名文件(兩個人同時新增),要一起改。改成已經有的名稱等於把兩張小卡合在一起 */
+async function shpRenameItem(){
+  const id = shpOpenId, g0 = shpCurrent(); if(!g0 || !shpCanRename(g0)) return;
+  const v = await promptDialog('改品名', g0.name);
+  if(v===null) return;
+  const name = shpLine(v), key = shpNorm(name);
+  if(!key){ notify('品名不能空白。'); return; }
+  if(name.length>SHP_NAME_MAX){ notify(`品名最多 ${SHP_NAME_MAX} 個字。`); return; }
+  const find = ()=>({ g:shpModel().byDoc.get(id), other:shpModel().groups.get(key) });
+  let { g, other } = find();
+  if(!g || !shpCanRename(g) || name===g.name) return;
+  if(other && other!==g && (other.src.length || other.msgs.length)){
+    if(!await confirmDialog(`已經有「${other.name}」了。改成一樣的名稱後,兩邊的購買紀錄和留言會合在一起,之後分不開。`, {okText:'合在一起'})) return;
+    ({ g } = find());
+    if(!g || !shpCanRename(g)) return;
+  }
+  const batch = db.batch(), stamp = { updated_by:currentUser.code||'', updated_by_uid:currentUser.uid, updated_at:new Date().toISOString() };
+  g.docs.forEach(d=>batch.update(db.collection(SHP_COL.items).doc(d._doc_id), { name, ...stamp }));
+  try{ await batch.commit(); showToast(`已改名為「${name}」`); }
+  catch(e){ shpFail(e, '改品名'); }
+}
+
+/* ---- 表單共用 ---- */
+function shpErr(id, msg){ shpEl(id+'_err').textContent = msg||''; return !msg; }
+function shpPlaces(id, value){
+  const sel = shpEl(id), v = shpStr(value), list = (!v || SHP_PLACES.includes(v)) ? SHP_PLACES : [...SHP_PLACES, v];
+  sel.innerHTML = '<option value="">請選擇</option>' + list.map(p=>`<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
+  sel.value = v; delete sel.dataset.auto;
+}
+function shpFillLists(){
+  const m = shpModel(), opt = n=>`<option value="${escapeHtml(n)}"></option>`;
+  shpEl('shp_items').innerHTML = m.cards.map(g=>opt(g.name)).join('');
+  shpEl('shp_shops').innerHTML = [...m.shops.values()].map(s=>opt(s.name)).join('');
+}
+function shpOpenForm(id){
+  const ov = shpEl(id);
+  ov.classList.add('show');
+  ov.scrollTop = 0; ov.querySelector('.modal').scrollTop = 0;
+}
+
+/* ---- 記一筆 / 修改購買紀錄 ----
+   o.buy:修改這一筆;o.itemId:從詳細頁按「在別家買到」,品名固定;o.name:搜尋不到時把打的字帶進來。
+   表單疊在詳細頁上面,詳細頁裡還沒送出的留言不會不見 */
+function openShpForm(o){
+  o = o||{};
+  const b = o.buy||null, g = shpModel().byDoc.get(b ? b.item_id : o.itemId)||null;
+  shpForm = { saving:false, buyId:b ? b._doc_id : null, itemId:g ? g.id : null };
+  shpEl('shpFormTitle').textContent = b ? '修改購買紀錄' : '記一筆';
+  shpFillLists();
+  const set = (id,v)=>{ shpEl(id).value = shpStr(v); };
+  set('shp_item', g ? g.name : o.name); shpEl('shp_item').readOnly = !!g;
+  set('shp_shop', b && b.shop); shpPlaces('shp_where', b && b.where);
+  set('shp_url', b && b.url); set('shp_spec', b && b.spec); set('shp_price', b && b.price);
+  shpEl('shp_date').max = localDateISO();
+  set('shp_date', b ? b.date : localDateISO());
+  set('shp_msg', ''); shpEl('shp_msg_field').style.display = b ? 'none' : '';
+  ['shp_item','shp_shop','shp_url','shp_price','shp_date'].forEach(id=>shpErr(id, ''));
+  shpFormBusy(false);
+  shpShopHint();
+  shpOpenForm('shpFormOverlay');
+}
+function closeShpForm(){ shpEl('shpFormOverlay').classList.remove('show'); }
+function shpFormBusy(on){ shpEl('shpFormSave').disabled = on; shpEl('shpFormSave').textContent = on ? '儲存中…' : '儲存'; }
+/* 打賣場名稱的當下就比對:黑名單跳紅色提醒,買過的列出買過什麼,並帶出上次的「在哪裡」。
+   「在哪裡」只有空白或之前自動帶入的才會換,自己選過的不動 */
+function shpShopHint(typed){
+  const m = shpModel(), key = shpNorm(shpEl('shp_shop').value), b = m.black.get(key), s = m.shops.get(key), sel = shpEl('shp_where');
+  if(typed===true){
+    const where = (s && SHP_PLACES.includes(s.where)) ? s.where : '';
+    if(where && (!sel.value || sel.dataset.auto)){ sel.value = where; sel.dataset.auto = '1'; }
+    else if(!where && sel.dataset.auto){ sel.value = ''; delete sel.dataset.auto; }
+    if(key) shpErr('shp_shop', '');
+  }
+  const names = s ? s.items.map(g=>g.name) : [];
+  shpSetHtml('shp_shop_hint', b ? `<div class="shp-alert"><b>${escapeHtml(b.name)}在黑名單</b><span>${escapeHtml(b.why)}</span></div>`
+    : names.length ? `<div class="shp-hint">之前在這家買過:${escapeHtml(names.slice(0,8).join('、'))}${names.length>8 ? ` 等 ${names.length} 樣` : ''}</div>` : '');
+}
+async function saveShpForm(){
+  const form = shpForm;
+  if(!currentUser || form.saving) return;
+  const name = shpLine(shpEl('shp_item').value), shop = shpLine(shpEl('shp_shop').value), url = shpCleanUrl(shpEl('shp_url').value);
+  const priceEl = shpEl('shp_price'), price = priceEl.value==='' ? null : Number(priceEl.value);
+  const dateEl = shpEl('shp_date'), date = dateEl.value, today = localDateISO();
+  const tooLong = n=>n.length>SHP_NAME_MAX ? `最多 ${SHP_NAME_MAX} 個字。` : '';
+  const bad = [
+    ['shp_item', form.itemId ? '' : (shpNorm(name) ? tooLong(name) : '請填買了什麼。')],
+    ['shp_shop', shpNorm(shop) ? tooLong(shop) : '請填在哪家買。'],
+    ['shp_url', url===null ? '看不出網址,請貼上 http 開頭的連結,或先留空。' : (url.length>SHP_URL_MAX ? '連結太長,請先留空。' : '')],
+    ['shp_price', priceEl.validity.badInput || (price!==null && !(price>=0 && price<1e9)) ? '價格不對,請再看一下。' : ''],
+    ['shp_date', date>today ? '購買日期不能晚於今天。' : (dateEl.validity.badInput || (date && date<'2000-01-01') ? '日期不對,請再看一下。' : '')]
+  ].filter(([id,msg])=>!shpErr(id, msg));
+  if(bad.length){ shpEl(bad[0][0]).focus(); return; }
+  // 修改的那筆可能剛被刪掉;規則對不存在的文件回「沒有權限」,所以自己看還在不在,才講得清楚
+  const gone = ()=>!!form.buyId && !shpData.buys.some(x=>x._doc_id===form.buyId);
+  if(gone()){ notify('這筆紀錄已經被刪掉了,要留著請改用「記一筆」。'); return; }
+  const rec = { shop, where:shpEl('shp_where').value, url, spec:shpLine(shpEl('shp_spec').value), price, date };
+  const msg = form.buyId ? '' : shpEl('shp_msg').value.trim(), stamp = shpStamp();
+  form.saving = true; shpFormBusy(true);
+  let ok = true;
+  try{
+    if(form.buyId){
+      await db.collection(SHP_COL.buys).doc(form.buyId).update({ ...rec, updated_by:stamp.created_by, updated_by_uid:stamp.created_by_uid, updated_at:stamp.created_at });
+      showToast('已更新購買紀錄');
+    }else{
+      // 品名(新的才建)、購買紀錄、留言一起寫入,不會只存到一半
+      const batch = db.batch(), m = shpModel(), g = form.itemId ? m.byDoc.get(form.itemId) : m.groups.get(shpNorm(name));
+      let itemId = g ? g.id : '';
+      if(!itemId){ const ref = db.collection(SHP_COL.items).doc(); itemId = ref.id; batch.set(ref, { name, ...stamp }); }
+      batch.set(db.collection(SHP_COL.buys).doc(), { item_id:itemId, ...rec, ...stamp });
+      if(shpNorm(msg)) batch.set(db.collection(SHP_COL.msgs).doc(), { item_id:itemId, text:msg, ...stamp });
+      await batch.commit();
+      showToast(`已記下:${g ? g.name : name},在${shop}買`);
+    }
+  }catch(e){
+    ok = false;
+    if((e && e.code==='not-found') || gone()) notify('這筆紀錄已經被刪掉了,要留著請改用「記一筆」。'); else shpFail(e, '儲存');
+  }
+  if(form!==shpForm) return;                                    // 這段時間已經關掉、改開別張
+  form.saving = false; shpFormBusy(false);
+  if(!ok || !shpEl('shpFormOverlay').classList.contains('show')) return;
+  closeShpForm();
+  if(!form.itemId) shpShow('items', '');                        // 從主畫面記的:回到小卡並清掉搜尋字,才看得到剛記的那張
+}
+
+/* ---- 黑名單:加入、修改、移出(大家都能動)----
+   o.key:修改已經在黑名單的那家;o.name / o.where:從詳細頁加入,賣場名稱固定 */
+function openShpBlack(o){
+  o = o||{};
+  const cur = o.key ? shpModel().black.get(o.key) : null;
+  if(o.key && !cur) return;
+  // base:打開時的內容,儲存時在交易裡比對,別人剛改過就不會默默蓋掉
+  shpBForm = { saving:false, docId:cur ? cur._doc_id : null, base:cur ? { why:shpStr(cur.why), where:shpStr(cur.where) } : null };
+  shpFillLists();
+  shpEl('shp_b_name').value = cur ? shpStr(cur.name) : shpStr(o.name);
+  shpEl('shp_b_name').readOnly = !!(cur || o.name);
+  shpPlaces('shp_b_where', cur ? cur.where : o.where);
+  shpEl('shp_b_why').value = cur ? shpStr(cur.why) : '';
+  shpErr('shp_b_name', ''); shpErr('shp_b_why', '');
+  shpBlackBusy(false);
+  shpOpenForm('shpBlackOverlay');
+}
+function closeShpBlack(){ shpEl('shpBlackOverlay').classList.remove('show'); }
+function shpBlackBusy(on){
+  const btn = shpEl('shpBlackSave'), edit = !!shpBForm.docId;
+  shpEl('shpBlackTitle').textContent = edit ? '修改黑名單' : '加入黑名單';
+  btn.className = 'btn ' + (edit ? 'btn-primary' : 'btn-danger');
+  btn.disabled = on;
+  btn.textContent = on ? '儲存中…' : (edit ? '儲存' : '加入黑名單');
+}
+async function saveShpBlack(){
+  const form = shpBForm;
+  if(!currentUser || form.saving) return;
+  const name = shpLine(shpEl('shp_b_name').value), where = shpEl('shp_b_where').value, why = shpEl('shp_b_why').value.trim(), key = shpNorm(name);
+  const okName = shpErr('shp_b_name', !key ? '請填賣場名稱。' : name.length>SHP_NAME_MAX ? `最多 ${SHP_NAME_MAX} 個字。`
+    : (!form.docId && shpModel().black.has(key)) ? '這家已經在黑名單了,要補充請按那一家的「修改」。' : '');
+  const okWhy = shpErr('shp_b_why', shpNorm(why) ? '' : '請寫一下原因,大家才知道要避開什麼。');
+  if(!okName || !okWhy){ shpEl(okName ? 'shp_b_why' : 'shp_b_name').focus(); return; }
+  if(form.docId && why===form.base.why && where===form.base.where){ closeShpBlack(); return; }      // 沒有改任何東西
+  const col = db.collection(SHP_COL.black), ref = col.doc(form.docId || shpBlackId(key)), stamp = shpStamp();
+  form.saving = true; shpBlackBusy(true);
+  let ok = true, again = null;
+  try{
+    await db.runTransaction(async tx=>{
+      const s = await tx.get(ref), d = s.exists ? s.data() : null;
+      if(form.docId){
+        if(!d) throw Object.assign(new Error('gone'), {code:'shp-gone'});
+        if(shpStr(d.why)!==form.base.why || shpStr(d.where)!==form.base.where) throw Object.assign(new Error('changed'), {code:'shp-changed', now:d});
+        tx.update(ref, { where, why, updated_by:stamp.created_by, updated_by_uid:stamp.created_by_uid, updated_at:stamp.created_at });
+      }else{
+        if(d) throw Object.assign(new Error('exists'), {code:'shp-exists'});
+        tx.set(ref, { name, where, why, ...stamp });
+      }
+    });
+    showToast(form.docId ? `已更新「${name}」` : `已把「${name}」加入黑名單`);
+  }catch(e){
+    ok = false; again = e;
+    if(!/^shp-/.test((e && e.code)||'')) shpFail(e, '儲存');
+  }
+  if(form!==shpBForm) return;                                   // 這段時間已經關掉、改開別張
+  form.saving = false;
+  const code = again && again.code;
+  if(code==='shp-exists') shpErr('shp_b_name', '剛剛有人把這家加入黑名單了,要補充請按那一家的「修改」。');
+  if(code==='shp-gone'){ form.docId = null; form.base = null; shpErr('shp_b_name', '剛剛有人把這家移出黑名單了。還是要列入的話,再按一次「加入黑名單」。'); }
+  if(code==='shp-changed'){
+    const d = again.now;
+    form.base = { why:shpStr(d.why), where:shpStr(d.where) };
+    shpErr('shp_b_why', `${shpWho(d.updated_by_uid,d.updated_by)} 剛改過這一家:「${shpStr(d.why)}」${d.where ? '('+shpStr(d.where)+')' : ''}\n要用你寫的蓋過去,再按一次「儲存」。`);
+  }
+  shpBlackBusy(false);
+  if(ok) closeShpBlack();
+}
+async function shpUnblack(key){
+  const b = shpModel().black.get(key); if(!b) return;
+  const name = shpLine(b.name);
+  if(!await confirmDialog(`把「${name}」移出黑名單?\n原因和列入的紀錄會一起清掉。`, {okText:'移出黑名單'})) return;
+  const batch = db.batch();
+  shpData.black.filter(x=>shpNorm(x.name)===key).forEach(x=>batch.delete(db.collection(SHP_COL.black).doc(x._doc_id)));
+  try{ await batch.commit(); showToast(`已把「${name}」移出黑名單`); }
+  catch(e){ shpFail(e, '移出黑名單'); }
+}
+
+/* ---- 事件 ---- */
+shpEl('shpTabs').addEventListener('click', e=>{ const b = e.target.closest('[data-shp-tab]'); if(b && b.dataset.shpTab!==shpTab) shpShow(b.dataset.shpTab, ''); });
+shpEl('shpSearch').addEventListener('input', renderShpPage);
+shpEl('shpAddBtn').addEventListener('click', ()=>{
+  // 搜尋不到任何東西、也不是在找黑名單的賣場時,打的字多半就是要記的東西
+  const q = shpLine(shpEl('shpSearch').value), none = shpTab==='items' && !shpEl('shpBody').querySelector('.shp-card') && !shpEl('shpAlerts').firstChild;
+  openShpForm({ name:q && none ? q.slice(0,SHP_NAME_MAX) : '' });
+});
+shpEl('shpBlackAddBtn').addEventListener('click', ()=>openShpBlack());
+shpEl('shpBody').addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  const d = b.dataset;
+  if(d.shpItem) openShpItem(d.shpItem);
+  else if(d.shpEdit) openShpBlack({ key:d.shpEdit });
+  else if(d.shpUnblack) shpUnblack(d.shpUnblack);
+});
+shpEl('shpSrcList').addEventListener('click', e=>{
+  const b = e.target.closest('button'), g = shpCurrent(); if(!b || !g) return;
+  const d = b.dataset;
+  if(d.shpBlack){ const s = g.src.find(x=>x.key===d.shpBlack); if(s) openShpBlack({ name:shpLine(s.buy.shop), where:s.buy.where }); }
+  else if(d.shpUnblack) shpUnblack(d.shpUnblack);
+  else if(d.shpBuyedit){ const buy = shpData.buys.find(x=>x._doc_id===d.shpBuyedit); if(buy) openShpForm({ buy }); }
+  else if(d.shpBuydel) shpDeleteBuy(d.shpBuydel);
+});
+shpEl('shpMsgList').addEventListener('click', e=>{ const b = e.target.closest('[data-shp-msgdel]'); if(b) shpDeleteMsg(b.dataset.shpMsgdel); });
+shpEl('shpMsgSend').addEventListener('click', shpSendMsg);
+shpEl('shpRename').addEventListener('click', shpRenameItem);
+shpEl('shpMoreBtn').addEventListener('click', ()=>{ if(shpCurrent()) openShpForm({ itemId:shpOpenId }); });
+shpEl('shp_shop').addEventListener('input', ()=>shpShopHint(true));
+shpEl('shp_where').addEventListener('change', e=>{ delete e.target.dataset.auto; });
+shpEl('shpFormSave').addEventListener('click', saveShpForm);
+shpEl('shpBlackSave').addEventListener('click', saveShpBlack);
+[['shpItemOverlay',closeShpItem,['shpItemClose']], ['shpFormOverlay',closeShpForm,['shpFormClose','shpFormCancel']], ['shpBlackOverlay',closeShpBlack,['shpBlackClose','shpBlackCancel']]]
+  .forEach(([ov,close,btns])=>{
+    btns.forEach(id=>shpEl(id).addEventListener('click', close));
+    shpEl(ov).addEventListener('click', e=>{ if(e.target.id===ov) close(); });
+  });
+
+/* ======================================================
    帳號管理:全部資料匯出/匯入
 ====================================================== */
 const FULL_BACKUP_COLLECTIONS = {
@@ -10572,20 +11226,21 @@ document.getElementById('migrateUidBtn').addEventListener('click', async ()=>{
     status.textContent = 'UID 對應失敗,請檢查 Security Rules 與網路。可在問題排除後重新執行。';
   }finally{ btn.disabled=false; }
 });
-/* 圖譜與 GC 共用資料不在開頁時的初次載入裡,匯出當下直接向資料庫讀最新的。
+/* 圖譜、GC 共用資料與賣場清單不在開頁時的初次載入裡,匯出當下直接向資料庫讀最新的。
    GC 的幾份共用資料原樣保存字串(raw_blobs),還原時原樣寫回,格式不經過這裡轉換 */
-const FULL_BACKUP_LIVE_COLLECTIONS = ['spectra','gc-samples','gc-sample-data'];
+const FULL_BACKUP_LIVE_COLLECTIONS = ['spectra','gc-samples','gc-sample-data','shop-items','shop-buys','shop-messages','shop-blacklist'];
 const FULL_BACKUP_RAW_BLOBS = ['gc-ki-database-data','gc-ki-pending-data','gc-alkane-sets-data','gc-name-alias-data'];
 const FULL_BACKUP_LABELS = { chemicals:'藥品', materials:'試材', samples:'樣品', 'chem-usage-logs':'藥品使用登記',
   'instrument-reservations':'儀器預約', 'todo-items':'待辦事項', 'chem-purchases':'採買及報修', 'price-comparisons':'比價紀錄',
   'library-books':'圖書', 'library-loans':'借閱紀錄', spectra:'圖譜',
-  'gc-samples':'GC 雲端樣品', 'gc-sample-data':'GC 雲端樣品內容' };
+  'gc-samples':'GC 雲端樣品', 'gc-sample-data':'GC 雲端樣品內容',
+  'shop-items':'賣場清單品名', 'shop-buys':'賣場清單購買紀錄', 'shop-messages':'賣場清單留言', 'shop-blacklist':'賣場黑名單' };
 async function buildFullBackupPayload(){
   const payload = { version:3, exported_at: new Date().toISOString(), collections:{}, blobs:{}, raw_blobs:{}, counts:{} };
   Object.keys(FULL_BACKUP_COLLECTIONS).forEach(k=> payload.collections[k] = FULL_BACKUP_COLLECTIONS[k]());
   for(const k of FULL_BACKUP_LIVE_COLLECTIONS){
     try{ payload.collections[k] = snapshotItems(await db.collection(k).get()); }
-    catch(e){ if(!(e && e.code==='permission-denied' && /^gc-/.test(k))) throw e; }   // GC 雲端樣品的規則還沒放行時略過
+    catch(e){ if(!(e && e.code==='permission-denied' && /^(gc|shop)-/.test(k))) throw e; }   // GC 雲端樣品、賣場清單的規則還沒放行時略過
   }
   Object.keys(FULL_BACKUP_BLOBS).forEach(k=> payload.blobs[k] = FULL_BACKUP_BLOBS[k]());
   for(const k of FULL_BACKUP_RAW_BLOBS){
@@ -10636,7 +11291,7 @@ document.getElementById('fullImportInput').addEventListener('change', (e)=>{
     Object.keys(FULL_BACKUP_COLLECTIONS).forEach(k=> current[k] = (FULL_BACKUP_COLLECTIONS[k]()||[]).length);
     current.spectra = spectraItems.length;
     const plan = [], keptEmpty = [], noAccess = [];
-    // GC 雲端樣品不在開頁時的載入裡,現在問一次筆數;讀不到(規則還沒放行)就不動它
+    // GC 雲端樣品和賣場清單不在開頁時的載入裡,現在問一次筆數;讀不到(規則還沒放行)就不動它
     for(const k of FULL_BACKUP_LIVE_COLLECTIONS){
       if(k in current) continue;
       try{ current[k] = (await db.collection(k).get()).size; }catch(e){ current[k] = null; }
@@ -14695,8 +15350,9 @@ function notifyRealtimeError(label, err){
   showToast('即時同步中斷,目前顯示的可能不是最新資料;請檢查網路後重新整理。', 'error', 8000);
   const led=document.getElementById('syncLed'); if(led) led.classList.add('warn');
 }
-function watchCollection(query, onData, label){
-  const unsubscribe = query.onSnapshot(snap=>onData(snapshotItems(snap)), err=>notifyRealtimeError(label, err));
+function watchCollection(query, onData, label, onError){
+  const unsubscribe = query.onSnapshot(snap=>onData(snapshotItems(snap)),
+    err=>{ if(!(onError && onError(err))) notifyRealtimeError(label, err); });   // onError 傳回 true 表示自己處理掉了
   realtimeUnsubscribers.push(unsubscribe);
 }
 function watchBlob(key, onData, label, onError){
@@ -14727,6 +15383,7 @@ function startRealtimeSync(){
     if(isAdmin()) renderAdminTable();
     renderMatAll();
     renderLibraryAll();
+    renderShpAll();
     if(isAdmin()) renderDutyAdminTools();
   }, 'users');
   watchCollection(db.collection('chemicals'), rows=>{ items=rows; renderAll(); renderDashboard(); }, 'chemicals');
@@ -14739,6 +15396,7 @@ function startRealtimeSync(){
   watchCollection(db.collection('price-comparisons'), rows=>{ cmpItems=rows; renderCmpCardGrid(); renderCpKanban(); }, 'price-comparisons');
   watchCollection(db.collection('library-books'), rows=>{ libraryBooks=rows; renderLibraryAll(); }, 'library-books');
   watchCollection(db.collection('library-loans'), rows=>{ libraryLoans=rows; renderLibraryAll(); }, 'library-loans');
+  shpStartSync();
   watchCollection(db.collection('spectra'), rows=>{ spectraItems=rows.slice().sort((a,b)=>(b.created_at||'').localeCompare(a.created_at||'')); renderGallery();
     if(gcFrameReady) gcPushGalRefs(); }, 'spectra');
 
